@@ -6,10 +6,19 @@
       "$className": "ServerScriptService",
       "OCI": {
         "$path": "src",
-        "Packages": {
-          "$path": "Packages"
+        "Client": {
+          "$path": "Client",
+          "Packages": {
+            "$path": "Packages"
+          },
+          "Utilities": {
+            "$path": "Utilities"
+          }
+        },
+        "Utilities": {
+          "$path": "Utilities"
         }
       }
     }
-  } 
+  }
 }

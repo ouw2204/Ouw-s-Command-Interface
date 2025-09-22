@@ -1,0 +1,15 @@
+{
+  "name": "Ouw-s-Command-Interface",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "OCI": {
+        "$path": "src",
+        "Packages": {
+          "$path": "Packages"
+        }
+      }
+    }
+  } 
+}

@@ -1,6 +1,6 @@
 [package]
 name = "prophetouw/faye"
-version = "1.9.0"
+version = "1.9.1"
 registry = "https://github.com/UpliftGames/wally-index"
 realm = "shared"
 

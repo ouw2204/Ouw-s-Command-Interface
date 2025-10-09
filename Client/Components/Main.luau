@@ -1,7 +1,7 @@
 local UserInputService = game:GetService("UserInputService")
 
 local Faye = require(script.Parent.Parent.Packages.faye);
-local Types = require(script.Parent.Parent.Packages._Index["prophetouw_faye@1.9.0"].faye.Types);
+local Types = require(script.Parent.Parent.Packages._Index["prophetouw_faye@1.9.1"].faye.Types);
 local InInfo = Faye.SpringInfo(.3,1,.5);
 local OutInfo = Faye.Info(.125)
 local margin = 15;

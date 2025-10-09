@@ -2,9 +2,11 @@ local Players = game:GetService("Players")
 local Configuration = require(script.Parent.Utilities.Configuration)
 local placeId = game.PlaceId
 local Commands = {};
+local Counter = 1;
 for _,v in script.Parent.Commands:GetDescendants() do
     if v:IsA("ModuleScript") then
-        Commands[v.Name] = require(v);
+        Commands[Counter] = {Name = v.Name, Content = require(v)};
+        Counter += 1;
     end
 end
 --< remote created here >--
@@ -43,12 +45,13 @@ Players.PlayerAdded:Connect(function(Player: Player)
         OCI.ResetOnSpawn = false;
         OCI.DisplayOrder = 999999999;
         OCI.Name = "OCI Client";
+        OCI.ScreenInsets = Enum.ScreenInsets.None;
         script.Parent.Client:Clone().Parent = OCI;
         OCI.Parent = PlayerGui;
 
         local ToSend = {};
-        for i,v in pairs(Commands) do
-            if v.Clearance >= clearanceLevel then
+        for i,v in ipairs(Commands) do
+            if v.Content.Clearance >= clearanceLevel then
                 ToSend[i] = v;
             end
         end

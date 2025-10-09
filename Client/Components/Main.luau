@@ -9,22 +9,29 @@ local margin = 15;
 local BgColors = require(script.Parent.Parent.Utilities.BgColors)
 local FgColors = require(script.Parent.Parent.Utilities.FgColors)
 local Completers = require(script.Parent.Parent.Utilities.Completers)
-local Enums = require(script.Parent.Parent.Utilities.Enums)
 local TransitionInfo = Faye.Info(.2)
 local EditTransparency = .5;
-local AutoComplete = require(script.Parent.AutoComplete);
+local AutoCompleteHelper = require(script.Parent.Parent.Utilities.AutoCompleteHelper);
+local OciUtility = require(script.Parent.Parent.Utilities.OciUtility);
 
 return function (Target: Instance,Player: Player, CleranceLevel: number, Data: any, Close: () -> ())
     if Data == nil then
         Data = {
-            Give = require(script.Parent.Parent.Parent.Commands.Give)
+            {Name = "Give";
+            Content = require(script.Parent.Parent.Parent.Commands.Give)}
         }
     end
-    print(Data," is data")
+
     local Thread = Faye.new();
     local Content = {};
     local Focused = false;
     local Editting = Thread:Value();
+    local Enabled = Thread:Value(false);
+    local AutoFillHolder = Thread:Value(AutoCompleteHelper.Content);
+    Enabled.Changed:Connect(function()
+        AutoFillHolder:Refresh();
+    end)
+
     local HolderFrame;
     local function DeleteBox(Entity: Types.FayeInstance)
         local pos = table.find(Content,Entity)
@@ -42,9 +49,24 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             return true
         end
     end
+    local CurrentAutoComplete = nil;
     local function UpdateEdit(Entity: Instance, BoxHolder: Types.FayeInstance)
-        local AutoCompletion = nil;
-        
+        local EntityPosition = OciUtility.tf(Content,BoxHolder);
+        table.clear(AutoCompleteHelper.Content);
+        local NewLength = 0;
+        if EntityPosition ~= nil then
+            local CompleteFetched = (EntityPosition == 1 and Completers.Commands)
+            if CompleteFetched ~= nil and CompleteFetched ~= false then
+                CompleteFetched(Entity.Text, AutoCompleteHelper.Content,Data)
+                OciUtility.tsort(AutoCompleteHelper.Content,OciUtility.sortFunction)
+                NewLength = #AutoCompleteHelper.Content;
+            end
+        end
+
+        if NewLength ~= AutoCompleteHelper.Max then
+            Enabled:Set(not (NewLength == 0))
+        end
+        AutoCompleteHelper.Update(1,NewLength)
     end
     local function Edit(Entity: Instance, BoxHolder)
         if Entity == nil or Entity.Parent == nil then return end;
@@ -65,6 +87,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             BackgroundColor3 = Bg;
         },TransitionInfo):Play()
         Thread:LoadAnimation(Entity,{TextColor3 = Fg},TransitionInfo):Play()
+        Enabled:Reset();
     end
     local Last = 0;
     local function CreateBox(Text: string?)
@@ -125,9 +148,11 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
         table.insert(Content,BoxHolder)
         -->
     end
+    
+    --< Text Holder
     HolderFrame = Thread:Create "Frame" {
         Name = "ContentHolder";
-        Parent = Target;
+        --Parent = Target;
         Size = Thread:Animation(UDim2.new(1,0,0,25),InInfo,{From = UDim2.new(1,0,0,9)});
         AnchorPoint = Vector2.new(.5,.5);
         OnClean = function(Thread)
@@ -150,6 +175,29 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             FillDirection = Enum.FillDirection.Horizontal;
         };
     }
+    -->
+
+    --< Holder Frames
+    Thread:Create "Frame" {
+        Name = "AutoFillHolder";
+        Parent = Target;
+        Size = UDim2.fromScale(1,1);
+        BackgroundTransparency = 1;
+        ZIndex = 2;
+    };
+    Thread:Create "Frame" {
+        Size = UDim2.fromScale(1,1);
+        Parent = Target;
+        CleanDelay = OutInfo.Time;
+        Name = "FrameHolder";
+        HolderFrame;
+        BackgroundTransparency = 1;
+        Thread:Create "UIListLayout" {
+            HorizontalAlignment = Enum.HorizontalAlignment.Center;
+            VerticalAlignment = Enum.VerticalAlignment.Center;
+        };
+    };
+    -->
     CreateBox()
     Thread:Connect(UserInputService.InputBegan,function(input, gameProcessedEvent)
         if input.KeyCode == Enum.KeyCode.Tab then

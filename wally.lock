@@ -4,15 +4,15 @@ registry = "test"
 
 [[package]]
 name = "prophetouw/faye"
-version = "1.7.1"
-dependencies = [["SimpleSignal", "prophetouw/simplesignal@1.1.2"]]
+version = "1.9.0"
+dependencies = [["SimpleSignal", "prophetouw/simplesignal@1.1.7"]]
 
 [[package]]
 name = "prophetouw/simplesignal"
-version = "1.1.2"
+version = "1.1.7"
 dependencies = []
 
 [[package]]
 name = "user/ouw-s-command-interface"
 version = "0.1.0"
-dependencies = [["faye", "prophetouw/faye@1.7.1"]]
+dependencies = [["faye", "prophetouw/faye@1.9.0"]]

@@ -184,6 +184,13 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
         Size = UDim2.fromScale(1,1);
         BackgroundTransparency = 1;
         ZIndex = 2;
+        Thread:State(function(Grab,Thread)
+            if Grab(Enabled) then
+                return Thread:Create "Frame" {
+                    
+                }
+            end
+        end)
     };
     Thread:Create "Frame" {
         Size = UDim2.fromScale(1,1);

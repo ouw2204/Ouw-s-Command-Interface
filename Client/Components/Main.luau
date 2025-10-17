@@ -104,8 +104,8 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             Content[1].Instance.Suggestion.Text = emptyText;
             Content[1].Instance.Box.Text = emptyText;
             Editting.Value = Content[1];
-            task.wait()
-            Content[1].Instance.Box:CaptureFocus();
+            --[[task.wait()
+            Content[1].Instance.Box:CaptureFocus();]]
             return true
         end
     end

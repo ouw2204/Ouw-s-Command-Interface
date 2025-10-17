@@ -1,10 +1,31 @@
+export type PermissionType = {
+    Default: number?;
+    Group: {
+        Id: number?,
+        Ranks: {
+            number: number?
+        }?,
+    }?,
+    Ids: {
+        number: number?
+    }?,
+    Names: {
+        string: number?
+    }?;
+    PlaceIds: {
+        number: (PermissionType | number) ?
+    }?
+}?
+--| DON'T TOUCH ANYTHING ABOVE UNLESS YOU KNOW WHAT YOU'RE DOING |--
+
 return {
 
     Toggle = {
         Keycode = Enum.KeyCode.Semicolon,
         KeycodeReps = 2,
     },
-    Permissions = {
+    Prefix = ":";
+    Clearances = {
         Group = {
             Id = 12851171;
             Ranks =  {
@@ -12,28 +33,12 @@ return {
             }
         };
     }
-
-    --| DON'T TOUCH ANYTHING BELOW UNLESS YOU KNOW WHAT YOU'RE DOING |--
+    
 }:: {
     Toggle: {
         Keycode: Enum.KeyCode?,
         KeycodeReps: number?,
     },
-    Permissions: {
-        Group: {
-            Id: number?,
-            Ranks: {
-                number: number?
-            }?,
-        }?,
-        Ids: {
-            number: number?
-        }?,
-        Names: {
-            string: number?
-        }?;
-        PlaceIds: {
-            number: number?
-        }?
-    }?
+    Prefix: string?;
+    Clearances: PermissionType;
 }

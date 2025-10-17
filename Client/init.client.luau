@@ -1,12 +1,44 @@
-local Remote: RemoteEvent = game.ReplicatedStorage:WaitForChild("Ouw-s-Command-Interface")
-local CleranceLevel: number, Data: any = Remote.OnClientEvent:wait()
-
+local Faye = require(script.Packages.faye)
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer;
+local HolderFolder = game.ReplicatedStorage:WaitForChild("OCIServerHolder")
+local Remote: RemoteEvent = HolderFolder.Remote
+local CleranceLevel: number, Strings: {number: string}, CommandsFolder: Folder = Remote.OnClientEvent:wait()
 local UserInputService: UserInputService = game:GetService("UserInputService")
 local Main = require(script.Components.Main)
-local Configuration = require(script.Utilities.Configuration)
-
+local Configuration = require(script.ClientUtilities.Configuration)
+local OCITypes = require(script.ClientUtilities.OCITypes)
+local Data: {number: OCITypes.CompressedCommand} = {};
+local OCICommands = game.ReplicatedStorage:FindFirstChild("OCICommands")
+for i,v in pairs(Strings) do
+    Data[i] = {Name = v, Content = require( (OCICommands ~= nil and OCICommands:FindFirstChild(v)) or CommandsFolder:FindFirstChild(v) )}
+    if Data[i].Content.Server then
+        Data[i].Content.Server = true;
+    end
+end
 local Numb = 0;
 local ResetTime = .25;
+
+
+local NotificationFrame = Instance.new("ScrollingFrame");
+NotificationFrame.Name = "Content";
+NotificationFrame.Parent = script.Parent;
+NotificationFrame.BorderSizePixel = 0;
+NotificationFrame.ZIndex = -1;
+NotificationFrame.Size = UDim2.fromScale(1,1);
+NotificationFrame.ScrollBarThickness = 0;
+NotificationFrame.BackgroundTransparency = 1;
+local List = Instance.new("UIListLayout")
+List.SortOrder = Enum.SortOrder.LayoutOrder;
+List.HorizontalAlignment = Enum.HorizontalAlignment.Center;
+List.VerticalAlignment = Enum.VerticalAlignment.Top;
+List.Parent = NotificationFrame;
+List.Padding = UDim.new(0,5);
+local update = function()
+    NotificationFrame.CanvasSize = UDim2.fromOffset(List.AbsoluteContentSize.X,List.AbsoluteContentSize.Y)
+end
+List:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(update)
+update()
 
 local Opened
 function Close()
@@ -15,13 +47,47 @@ function Close()
         Opened = nil;
     end
 end
-if Configuration.Toggle.Keycode ~= nil then
+
+local CurentThread = nil;
+local ClearChatCommandLog = require(script.Components.Feedback.ClearChatCommandLog)
+local PerformCommand = require(script.PerformCommand)
+if Configuration.Prefix then 
+    Player.Chatted:Connect(function(Chat)
+        if string.sub(Chat,1,1) == Configuration.Prefix then
+            local CommandLine = string.sub(Chat,2,#Chat)
+            local Keys = string.split(CommandLine," ");
+            if #Keys >0 then
+                local Command = Keys[1];
+                table.remove(Keys,1)
+                for _,v in ipairs(Data) do
+                    if v.Name:lower() == Command:lower() then
+                        if CurentThread == nil or not CurentThread.IsActive then
+                            CurentThread = Faye.new();
+                            ClearChatCommandLog(NotificationFrame,CurentThread)
+                        end
+                        PerformCommand(CurentThread,NotificationFrame,v,Keys)
+                        break;
+                    end
+                end
+            end
+            
+        end
+    end)
+end;
+if Configuration.Toggle ~= nil and Configuration.Toggle.Keycode ~= nil and Configuration.Toggle.KeycodeReps ~= nil then
+    local TextInput = Instance.new("Frame");
+    TextInput.ZIndex = 1;
+    TextInput.Size = UDim2.fromScale(1,1);
+    TextInput.BackgroundTransparency = 1;
+    TextInput.Parent = script.Parent;
+    TextInput.Name = "TextInputCapture";
     UserInputService.InputBegan:Connect(function(input, gameProcessedEvent)
         if gameProcessedEvent == false and input.KeyCode == Configuration.Toggle.Keycode then
             Numb += 1;
             if Numb >= (Configuration.Toggle.KeycodeReps or 2) then
                 if Opened == nil then
-                    Opened = Main(script.Parent, game.Players.LocalPlayer, CleranceLevel, Data,Close);
+                    
+                    Opened = Main(TextInput,Player, CleranceLevel, Data,Close);
                 else
                     Close()
                 end

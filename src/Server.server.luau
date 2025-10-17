@@ -1,43 +1,122 @@
 local Players = game:GetService("Players")
 local Configuration = require(script.Parent.Utilities.Configuration)
-local placeId = game.PlaceId
+local Types = require(script.Parent.Utilities.OCITypes)
 local Commands = {};
 local Counter = 1;
-for _,v in script.Parent.Commands:GetDescendants() do
-    if v:IsA("ModuleScript") then
-        Commands[Counter] = {Name = v.Name, Content = require(v)};
-        Counter += 1;
-    end
-end
---< remote created here >--
-local Remote = Instance.new("RemoteEvent");
-Remote.Name = "Ouw-s-Command-Interface";
-Remote.Parent = game.ReplicatedStorage;
+local OCIServerHolder = Instance.new("Folder");
+OCIServerHolder.Name = "OCIServerHolder";
+OCIServerHolder.Parent = game.ReplicatedStorage;
 
---< player added >--
-Players.PlayerAdded:Connect(function(Player: Player)
-    local clearanceLevel = 0;
-    if Configuration.Permissions ~= nil then
-        if Configuration.Permissions.Ids ~= nil and Configuration.Permissions.Ids[Player.UserId] then
-            clearanceLevel = Configuration.Permissions.Ids[Player.UserId]
+local ClearanceCache = {};
+
+function getClearance(Player: Player,Config: Configuration.PermissionType,SkipPlayerCheck: boolean?)
+    if not SkipPlayerCheck then
+        if ClearanceCache[Player.UserId] then
+            return ClearanceCache[Player.UserId]
         end
-        if Configuration.Permissions.Group ~= nil then
-            local Id = Configuration.Permissions.Group.Id
+    end
+    if Config == nil or Player == nil then return 0 end;
+    local clearanceLevel = Config.Default or 0;
+    
+    if Player ~= nil and Config ~= nil then
+        if Config.Ids ~= nil and Config.Ids[Player.UserId] then
+            clearanceLevel = Config.Ids[Player.UserId]
+        end
+         if Config.Group ~= nil then
+            local Id = Config.Group.Id
             local Rank = Player:GetRankInGroup(Id)
-            if Rank ~= nil and Configuration.Permissions.Group.Ranks[Rank] > clearanceLevel then
-                clearanceLevel = Configuration.Permissions.Group.Ranks[Rank]
+            if Rank ~= nil and Config.Group.Ranks[Rank] > clearanceLevel then
+                clearanceLevel = Config.Group.Ranks[Rank]
             end
         end
-        if Configuration.Permissions.Names ~= nil then
-            local Clearance = Configuration.Permissions.Names[Player.Name]
+        if Config.Names ~= nil then
+            local Clearance = Config.Names[Player.Name]
             if Clearance ~= nil and Clearance > clearanceLevel then
                 clearanceLevel = Clearance
             end
         end
-        if Configuration.PlaceIds ~= nil and Configuration.PlaceIds[placeId] and Configuration.PlaceIds[placeId] > clearanceLevel then
-            clearanceLevel = Configuration.PlaceIds[placeId]
+        if Config.PlaceIds ~= nil then
+            local placeValue = Config.PlaceIds[game.PlaceId]
+            if placeValue ~= nil then
+                if typeof(placeValue) == "table" then
+                    placeValue = getClearance(Player,placeValue,true)
+                end
+            end
+            if placeValue ~= nil and placeValue > clearanceLevel then
+                clearanceLevel = placeValue;
+            end
         end
     end
+    if not SkipPlayerCheck then
+        ClearanceCache[Player.UserId] = clearanceLevel;
+    end
+    return clearanceLevel
+end
+
+--< removing
+game.Players.PlayerRemoving:Connect(function(player)
+    if ClearanceCache[player.UserId] then
+        ClearanceCache[player.UserId] = nil;
+    end
+end)
+
+local CommandsFolder = script.Parent.Commands;
+CommandsFolder.Name = "Commands";
+CommandsFolder.Parent = OCIServerHolder;
+
+script.Parent.Utilities.Parent = OCIServerHolder;
+
+for _,v in CommandsFolder:GetDescendants() do
+    if v:IsA("ModuleScript") and v.Name ~= "Server" and v.Name ~= "Client" then
+        Commands[Counter] = {Name = v.Name, Content = require(v)};
+        Commands[Counter].Content.Client = nil;
+        Counter += 1;
+    end
+end
+
+local OCICommands = game.ReplicatedStorage:FindFirstChild("OCICommands")
+if OCICommands ~= nil then
+    for _,v in pairs(OCICommands:GetDescendants()) do
+        Commands[Counter] = {Name = v.Name, Content = require(v)};
+        Commands[Counter].Content.Client = nil;
+        Counter += 1;
+    end
+end
+
+--< remote created here >--
+local Remote = Instance.new("RemoteEvent");
+Remote.Name = "Remote";
+Remote.Parent = OCIServerHolder;
+local RemoteFunction = Instance.new("RemoteFunction");
+RemoteFunction.Name = "RemoteFunction";
+RemoteFunction.Parent = OCIServerHolder;
+local Bindable = Instance.new("BindableEvent");
+Bindable.Name = "Client"
+Bindable.Parent = OCIServerHolder
+--< player added >--
+
+RemoteFunction.OnServerInvoke = function(Player: Player,Command: string,...)
+    for i,v in pairs(Commands) do
+        if v.Name == Command and getClearance(Player,Configuration.Clearances) >= v.Content.Clearance then
+            local Msg;
+            local ret, errormsg = pcall(function(...)
+                Msg = v.Content.Server(Player, ...)
+
+            end,...)
+            if ret == false then
+                local Content: Types.msgType = {
+                    Content = `['{Command}' Errored from the [server]<Color=rgb(152, 194, 219), StrokeTransparency = 1, Transparency = 0>: ]<Transparency=.35> {errormsg}`;
+                    BgColor = Color3.new(1,0,0);
+                    FgColor = Color3.new(1,1,1)
+                }
+                return Content;
+            end
+            return Msg,true;
+        end
+    end
+end
+Players.PlayerAdded:Connect(function(Player: Player)
+    local clearanceLevel = getClearance(Player,Configuration.Clearances)
     if clearanceLevel ~= nil and clearanceLevel > 0 then
         local PlayerGui = Player:WaitForChild("PlayerGui");
 
@@ -45,16 +124,18 @@ Players.PlayerAdded:Connect(function(Player: Player)
         OCI.ResetOnSpawn = false;
         OCI.DisplayOrder = 999999999;
         OCI.Name = "OCI Client";
-        OCI.ScreenInsets = Enum.ScreenInsets.None;
+        OCI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
+        --OCI.ScreenInsets = Enum.ScreenInsets.None;
         script.Parent.Client:Clone().Parent = OCI;
+        
         OCI.Parent = PlayerGui;
 
         local ToSend = {};
         for i,v in ipairs(Commands) do
-            if v.Content.Clearance >= clearanceLevel then
-                ToSend[i] = v;
+            if clearanceLevel >= v.Content.Clearance then
+                ToSend[i] = v.Name;
             end
         end
-        Remote:FireClient(Player, clearanceLevel, ToSend);
+        Remote:FireClient(Player, clearanceLevel, ToSend, CommandsFolder);
     end
 end)

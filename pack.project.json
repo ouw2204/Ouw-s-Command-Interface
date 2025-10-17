@@ -1,0 +1,30 @@
+{
+  "name": "OCI",
+  "tree": {
+    "$path": "src",
+        "Client": {
+          "$path": "Client",
+          "Packages": {
+            "$path": "Packages"
+          },
+          "ClientUtilities": {
+            "$path": "ClientUtilities",
+            "OCIEnums": {
+              "$path": "Utilities/OCIEnums.luau"
+            }, 
+            "OCITypes": {
+              "$path": "Utilities/OCITypes.luau"
+            },
+            "OciUtility": {
+              "$path": "Utilities/OciUtility.luau"
+            },
+            "Configuration": {
+              "$path": "Utilities/Configuration.luau"
+            }
+          } 
+        },
+        "Utilities": {
+          "$path": "Utilities"
+        } 
+  } 
+}  

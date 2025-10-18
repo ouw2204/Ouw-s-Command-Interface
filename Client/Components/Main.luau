@@ -292,12 +292,11 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             ClearTextOnFocus = false;
             TextColor3 = Color3.new(1,1,1);
             [Thread:MethodSignaled("GetPropertyChangedSignal","Text")] = function(Entity: TextLabel)
-                if not Focused then return end;
                 local New = #Entity.Text;
+                if not Focused then Last = New return end;
                 if New == 0 and Last >=1 then
                     if DeleteBox(BoxHolder) then return end;
-                    elseif New-Last >2 then
-                    
+                elseif New-Last >2 then
                     local PastedString = string.sub(Entity.Text,Last+1,New)
                     local Splits = OciUtility.splitString(PastedString)
                     

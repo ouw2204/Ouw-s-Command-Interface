@@ -141,7 +141,12 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 end
             end
             if CompleteFetched ~= nil and CompleteFetched ~= false then
-                local Suggestions,Sort = (typeof(CompleteFetched) == "table" and CompleteFetched) or CompleteFetched(GetCommandstring(),Data)
+                local Suggestions,Sort
+                if typeof(CompleteFetched) == "table" then
+                    Suggestions = CompleteFetched
+                else
+                    Suggestions,Sort = CompleteFetched(GetCommandstring(),Data)
+                end
                 local List = {};
                 if List ~= nil and Suggestions ~= nil then
                     SuggestionHelper.Result(Entity.Text,List,Suggestions)

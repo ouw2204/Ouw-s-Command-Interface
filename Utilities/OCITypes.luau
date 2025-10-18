@@ -1,6 +1,3 @@
-local RunService = game:GetService("RunService")
-export type CommandStringType = {[number]: string}
-export type CommandType = {[number]: Command?};
 export type Command = {
     Clearance: number;
     Keys: {
@@ -8,8 +5,8 @@ export type Command = {
             Type: any;
             Name: string?;
             Required: boolean?;
-            Suggester: ((Commands: CommandType) -> ({[number]: string}?, boolean?) )?;
-            Completer: ((CurrentText: string,CommandString: CommandStringType ) -> any)?;
+            Suggester: ((CommandString: {[number]: string}, Commands: {[number]: Command?}) -> ({[number]: string}?, boolean?) ) | {number: string} ?;
+            Completer: ((CurrentText: string,CommandString: {[number]: string} ) -> any)?;
             BgColor: Color3?;
             FgColor: Color3?;
         }

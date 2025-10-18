@@ -68,18 +68,28 @@ script.Parent.Utilities.Parent = OCIServerHolder;
 
 for _,v in CommandsFolder:GetDescendants() do
     if v:IsA("ModuleScript") and v.Name ~= "Server" and v.Name ~= "Client" then
-        Commands[Counter] = {Name = v.Name, Content = require(v)};
-        Commands[Counter].Content.Client = nil;
-        Counter += 1;
+        local req = require(v)
+        if req ~= nil and typeof(req) == "table" and (req.Client ~= nil or req.Server ~= nil) then
+            Commands[Counter] = {Name = v.Name, Content = req};
+            Commands[Counter].Content.Client = nil;
+            Counter += 1;
+        else
+            req = nil;
+        end
     end
 end
 
 local OCICommands = game.ReplicatedStorage:FindFirstChild("OCICommands")
 if OCICommands ~= nil then
     for _,v in pairs(OCICommands:GetDescendants()) do
-        Commands[Counter] = {Name = v.Name, Content = require(v)};
-        Commands[Counter].Content.Client = nil;
-        Counter += 1;
+        local req = require(v)
+        if req ~= nil and typeof(req) == "table" and (req.Client ~= nil or req.Server ~= nil) then
+            Commands[Counter] = {Name = v.Name, Content = req};
+            Commands[Counter].Content.Client = nil;
+            Counter += 1;
+        else
+            req = nil;
+        end
     end
 end
 

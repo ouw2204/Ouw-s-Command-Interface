@@ -98,7 +98,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
         end
     end
     local CurrentCommand = nil;
-    local DoCommand = function ()
+    local function GetCommandstring()
         local Captured = {};
 
         local ContentAmount = #Content;
@@ -107,6 +107,10 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 Captured[i-1] = Content[i].Instance.Box.Text;
             end
         end
+        return Captured;
+    end
+    local DoCommand = function ()
+        local Captured = GetCommandstring();
         if PerformCommand(Thread, Target, CurrentCommand,Captured) then
             for i = #Content,2,-1 do
                 Content[i]:Destroy();
@@ -137,7 +141,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 end
             end
             if CompleteFetched ~= nil and CompleteFetched ~= false then
-                local Suggestions,Sort = CompleteFetched(Data)
+                local Suggestions,Sort = (typeof(CompleteFetched) == "table" and CompleteFetched) or CompleteFetched(GetCommandstring(),Data)
                 local List = {};
                 if List ~= nil and Suggestions ~= nil then
                     SuggestionHelper.Result(Entity.Text,List,Suggestions)

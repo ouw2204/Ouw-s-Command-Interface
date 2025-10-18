@@ -22,7 +22,6 @@ return {
         return Tb
     end;
     Commands = function(CommandString: {string}?, Commands: {[number]: OciTypes.CompressedCommand?})
-        print("Get command string")
         local CommandsExtracted = {};
         for _,v in Commands do
             tins(CommandsExtracted,v.Name)

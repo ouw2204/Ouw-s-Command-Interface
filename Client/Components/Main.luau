@@ -137,16 +137,23 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 end
             end
             if CompleteFetched ~= nil and CompleteFetched ~= false then
-                local New = CompleteFetched(Entity.Text,Data)
-                NewLength = (New ~= nil and #New) or 0;
+                local Suggestions,Sort = CompleteFetched(Data)
+                local List = {};
+                if List ~= nil and Suggestions ~= nil then
+                    SuggestionHelper.Result(Entity.Text,List,Suggestions)
+                end
+                if Sort then
+                    OciUtility.tsort(List,OciUtility.sortFunction)
+                end
+                NewLength = (List ~= nil and #List) or 0;
                 SuggestionHelper.Position = SliderPosition.Value;
                 SuggestionHelper.Update(1,NewLength)
                 local NewPos = SuggestionHelper.Position;
                 
                 local Refresh = nil;
-                if New ~= nil then
-                    for i = 1,#New do
-                        local v = New[i]
+                if List ~= nil then
+                    for i = 1,#List do
+                        local v = List[i]
                         if OciUtility.tf(SuggestionHelper.Content,v) == nil then
                             ACHolder += v;
                             Refresh = true;
@@ -154,7 +161,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                     end
                     for i = #SuggestionHelper.Content,1,-1 do
                         local v = SuggestionHelper.Content[i]
-                        if OciUtility.tf(New,v) == nil then
+                        if OciUtility.tf(List,v) == nil then
                             ACHolder -= v;
                             Refresh = true;
                         end

@@ -16,7 +16,7 @@ m.Update = function(Min: number?, Max: number?)
     return m.Content[m.Position]
 end
 
-function m.Result(Text: string, List: {int: string}, AddTo: {int: string})
+function m.Result(Text: string,AddTo: {int: string}, List: {int: string})
     Text = Text:lower()
     local TextLength = #Text;
     for _,v: string in List do

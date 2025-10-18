@@ -111,7 +111,10 @@ RemoteFunction.OnServerInvoke = function(Player: Player,Command: string,...)
                 }
                 return Content;
             end
-            return Msg,true;
+            if Msg ~= nil then
+                return Msg,true;
+                
+            end
         end
     end
 end

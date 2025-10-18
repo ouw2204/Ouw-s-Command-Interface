@@ -1,19 +1,16 @@
-local Helper = require(script.Parent.Parent.SuggestionHelper)
-local OciUtility = require(script.Parent.Parent.OciUtility)
+local tins = table.insert
 local OciTypes = require(script.Parent.Parent.OCITypes)
 return {
-    Player = function(CurrentText: string,Commands: {[number]: OciTypes.CompressedCommand?})
+    Player = function(Commands: {[number]: OciTypes.CompressedCommand?})
         local Tb = {
             "Me";
         }
         for _,v in ipairs(game.Players:GetPlayers()) do
             table.insert(Tb,v.Name);
         end
-        local Res = {};
-        Helper.Result(CurrentText,Tb,Res);
-        return Res
+        return Tb
     end;
-    Players = function(CurrentText: string,Commands: {[number]: OciTypes.CompressedCommand?})
+    Players = function(Commands: {[number]: OciTypes.CompressedCommand?})
         local Tb = {
             "Me";
             "All";
@@ -22,18 +19,13 @@ return {
         for _,v in ipairs(game.Players:GetPlayers()) do
             table.insert(Tb,v.Name);
         end
-        local Res = {};
-        Helper.Result(CurrentText,Tb,Res);
-        return Res
+        return Tb
     end;
-    Commands = function(CurrentText: string,Commands: {[number]: OciTypes.CompressedCommand?}) 
-        local AddTo = {};
+    Commands = function(Commands: {[number]: OciTypes.CompressedCommand?}) 
         local CommandsExtracted = {};
         for _,v in Commands do
-            OciUtility.tins(CommandsExtracted,v.Name)
+            tins(CommandsExtracted,v.Name)
         end
-        Helper.Result(CurrentText,CommandsExtracted,AddTo);
-        OciUtility.tsort(AddTo,OciUtility.sortFunction)
-        return AddTo;
+        return CommandsExtracted,true;
     end; 
 }

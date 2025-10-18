@@ -8,7 +8,7 @@ export type Command = {
             Type: any;
             Name: string?;
             Required: boolean?;
-            Suggester: ((CurrentText: string,Commands: CommandType) -> {[number]: string}?)?;
+            Suggester: ((Commands: CommandType) -> ({[number]: string}?, boolean?) )?;
             Completer: ((CurrentText: string,CommandString: CommandStringType ) -> any)?;
             BgColor: Color3?;
             FgColor: Color3?;

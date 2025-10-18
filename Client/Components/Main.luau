@@ -36,6 +36,17 @@ local t = os.clock
 local LostFocused = 0; -- keep track of how long ago the player lost focus
 local FocusEnterEligibility = .25 -- how long after a lost focus does pressing enter regain it;
 
+local function updateSize(BoxHolder: Types.FayeInstance)
+    if BoxHolder == nil or BoxHolder.Instance == nil or BoxHolder.Instance.Parent == nil then return end;
+    local Thread = BoxHolder.InnerThread or BoxHolder.Thread
+    local BoxBounds = BoxHolder.Instance.Box.TextBounds;
+    local SuggestionBounds = BoxHolder.Instance.Suggestion.TextBounds;
+    local BoundChosen = math.max(BoxBounds.X,SuggestionBounds.X)
+    local Entity = BoxHolder.Instance
+
+    Thread:LoadAnimation(Entity,{Size = UDim2.new(0,math.max(BoundChosen,MinTextBoxSize) + margin,1,0)},OutInfo):Play()
+end
+
 return function (Target: Instance,Player: Player, CleranceLevel: number, Data: any, Close: () -> ())
     if Data == nil then
         Data = {
@@ -104,8 +115,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             Content[1].Instance.Suggestion.Text = emptyText;
             Content[1].Instance.Box.Text = emptyText;
             Editting.Value = Content[1];
-            --[[task.wait()
-            Content[1].Instance.Box:CaptureFocus();]]
+            updateSize( Content[1])
             return true
         end
     end
@@ -238,7 +248,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 Transparency = .25;
             end
         end
-        local Anim = Thread:LoadAnimation(Entity.Parent,{
+        Thread:LoadAnimation(Entity.Parent,{
             BackgroundTransparency = Transparency;
             BackgroundColor3 = Bg;
         },TransitionInfo):Play()
@@ -251,15 +261,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
         GlobalLast = Last;
         local Thread: Types.Thread = HolderFrame.InnerThread or HolderFrame.Thread;
         local BoxHolder
-        local function updateSize()
-            if BoxHolder == nil or BoxHolder.Instance == nil or BoxHolder.Instance.Parent == nil then return end;
-            local BoxBounds = BoxHolder.Instance.Box.TextBounds;
-            local SuggestionBounds = BoxHolder.Instance.Suggestion.TextBounds;
-            local BoundChosen = math.max(BoxBounds.X,SuggestionBounds.X)
-            local Entity = BoxHolder.Instance
-
-            Thread:LoadAnimation(Entity,{Size = UDim2.new(0,math.max(BoundChosen,MinTextBoxSize) + margin,1,0)},OutInfo):Play()
-        end
+        
         local Box = Thread:Create "TextBox" {
             Name = "Box";
             Size = UDim2.new(1,-margin,.8,0);
@@ -278,7 +280,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 local New = #Entity.Text;
                 if New == 0 and Last >=1 then
                     if DeleteBox(BoxHolder) then return end;
-                elseif New-Last >2 then
+                    elseif New-Last >2 then
                     
                     local PastedString = string.sub(Entity.Text,Last+1,New)
                     local Splits = OciUtility.splitString(PastedString)
@@ -292,15 +294,15 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                             CreateBox(Splits[i])
                         end
                         Last = New;
-                        updateSize()
+                        updateSize(BoxHolder)
                         return
                     end
                     
                 end
                 GlobalLast = New;
-                updateSize()
+                updateSize(BoxHolder)
                 Last = New;
-                UpdateEdit(Entity, BoxHolder)
+                UpdateEdit(Entity,BoxHolder)
             end;
             Focused = function(Entity)
                 Focused = true;
@@ -333,7 +335,9 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 BackgroundTransparency = 1;
                 TextSize =  TextSize;
                 FontFace = EquippedFont;
-                [Thread:MethodSignaled("GetPropertyChangedSignal","Text")] = updateSize;
+                [Thread:MethodSignaled("GetPropertyChangedSignal","Text")] = function()
+                    updateSize(BoxHolder)
+                end;
             };
             Thread:Create "UICorner" {
                 CornerRadius =  UDim.new(1)
@@ -348,7 +352,7 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
         table.insert(Content,BoxHolder)
         -->
         UpdateEdit(Box.Instance,BoxHolder)
-        updateSize()
+        updateSize(BoxHolder)
     end
     
     --< Text Holder

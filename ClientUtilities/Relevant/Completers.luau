@@ -6,7 +6,7 @@ local MeTxt = "me"
 
 
 return {
-    Player = function(CompleterGet: string, CommandString: {number: string}?)
+    Player = function(CompleterGet: string, CommandString: {string}?)
         local Completer = CompleterGet:lower()
 
         if Completer == MeTxt then
@@ -15,7 +15,7 @@ return {
             return game.Players:FindFirstChild(CompleterGet)
         end
     end,
-    Players = function(CompleterGet: string, CommandString: {number: string}?)
+    Players = function(CompleterGet: string, CommandString: {string}?)
         local Completer = CompleterGet:lower()
 
         if Completer == MeTxt then

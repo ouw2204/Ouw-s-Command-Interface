@@ -1,7 +1,7 @@
 local tins = table.insert
 local OciTypes = require(script.Parent.Parent.OCITypes)
 return {
-    Player = function(CommandString: {number: string}?, Commands: {[number]: OciTypes.CompressedCommand?})
+    Player = function(CommandString: {string}?, Commands: {[number]: OciTypes.CompressedCommand?})
         local Tb = {
             "Me";
         }
@@ -10,7 +10,7 @@ return {
         end
         return Tb
     end;
-    Players = function(CommandString: {number: string}?, Commands: {[number]: OciTypes.CompressedCommand?})
+    Players = function(CommandString: {string}?, Commands: {[number]: OciTypes.CompressedCommand?})
         local Tb = {
             "Me";
             "All";
@@ -21,7 +21,7 @@ return {
         end
         return Tb
     end;
-    Commands = function(CommandString: {number: string}?, Commands: {[number]: OciTypes.CompressedCommand?})
+    Commands = function(CommandString: {string}?, Commands: {[number]: OciTypes.CompressedCommand?})
         print("Get command string")
         local CommandsExtracted = {};
         for _,v in Commands do

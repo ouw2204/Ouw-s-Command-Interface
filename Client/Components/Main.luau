@@ -119,7 +119,8 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
             Content[1].Instance.Suggestion.Text = emptyText;
             Content[1].Instance.Box.Text = emptyText;
             Editting.Value = Content[1];
-            updateSize( Content[1])
+            Content[1].Instance.Box:CaptureFocus();
+            --updateSize( Content[1])
             return true
         end
     end
@@ -561,6 +562,10 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
         if input.KeyCode == Enum.KeyCode.Tab then
             local EdittingEntity = Editting:Get()
             if EdittingEntity ~= nil then
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                    EdittingEntity.Box:ReleaseFocus();
+                    return
+                end
                 if Focused then
                     local Pos = table.find(Content,Editting.Value)
                     EdittingEntity.Box:ReleaseFocus()

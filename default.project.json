@@ -25,7 +25,7 @@
             "Configuration": {
               "$path": "Utilities/Configuration.luau"
             }
-          } 
+          }  
         },
         "Utilities": {
           "$path": "Utilities"

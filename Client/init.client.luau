@@ -35,7 +35,14 @@ List.VerticalAlignment = Enum.VerticalAlignment.Top;
 List.Parent = NotificationFrame;
 List.Padding = UDim.new(0,5);
 local update = function()
-    NotificationFrame.CanvasSize = UDim2.fromOffset(List.AbsoluteContentSize.X,List.AbsoluteContentSize.Y)
+    local X,Y = List.AbsoluteContentSize.X,List.AbsoluteContentSize.Y
+    local Abs = NotificationFrame.AbsoluteSize;
+    NotificationFrame.CanvasSize = UDim2.fromOffset(X,Y)
+    if  X > Abs.X or  Y > Abs.Y then
+        NotificationFrame.ScrollingEnabled = true;
+    else
+        NotificationFrame.ScrollingEnabled = false;
+    end
 end
 List:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(update)
 update()

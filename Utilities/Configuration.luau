@@ -26,14 +26,8 @@ return {
     },
     Prefix = ":";
     Clearances = {
-        Group = {
-            Id = 12851171;
-            Ranks =  {
-                [255] = 5;
-            }
-        };
+        Default = 5;
     }
-    
 }:: {
     Toggle: {
         Keycode: Enum.KeyCode?,

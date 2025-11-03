@@ -6,17 +6,17 @@ local MeTxt = "me"
 
 
 return {
-    Player = function(CompleterGet: string, CommandString: {string}?)
-        local Completer = CompleterGet:lower()
+    Player = function(CurrentText: string, CommandString: {string}?)
+        local Completer = CurrentText:lower()
 
         if Completer == MeTxt then
             return game.Players.LocalPlayer;
         else
-            return game.Players:FindFirstChild(CompleterGet)
+            return game.Players:FindFirstChild(CurrentText)
         end
     end,
-    Players = function(CompleterGet: string, CommandString: {string}?)
-        local Completer = CompleterGet:lower()
+    Players = function(CurrentText: string, CommandString: {string}?)
+        local Completer = CurrentText:lower()
 
         if Completer == MeTxt then
             return {game.Players.LocalPlayer};
@@ -27,7 +27,11 @@ return {
             table.remove(finaltb,table.find(finaltb,game.Players))
             return finaltb;
         else
-            return {game.Players:FindFirstChild(CompleterGet)}
+            return {game.Players:FindFirstChild(CurrentText)}
         end  
+    end,
+    Boolean = function(CurrentText)
+        local Completer = CurrentText:lower()
+        return Completer == "true"
     end
 }

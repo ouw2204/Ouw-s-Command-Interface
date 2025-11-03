@@ -28,7 +28,20 @@ local SuggestionBars = require(script.Parent.SuggestionBars)
 local EquippedFont = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.SemiBold,Enum.FontStyle.Normal);
 
 local emptyText = "";
-
+local keybindstutorial = {
+    [1] = {
+        Key = "Tab",
+        Value = "Next",
+    },
+    [2] = {
+        Key = "Enter",
+        Value = "Submit",
+    },
+    [3] = {
+        Key = "Shift + Tab",
+        Value = "Lose Focus",
+    },
+}
 local FrameSize = 25;
 local TextSize = FrameSize * .8;
 
@@ -47,14 +60,16 @@ local function updateSize(BoxHolder: Types.FayeInstance)
     Thread:LoadAnimation(Entity,{Size = UDim2.new(0,math.max(BoundChosen,MinTextBoxSize) + margin,1,0)},OutInfo):Play()
 end
 
-return function (Target: Instance,Player: Player, CleranceLevel: number, Data: any, Close: () -> ())
+return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmount: number)
     if Data == nil then
         Data = {
-            {Name = "Give";
-            Content = require(script.Parent.Parent.Parent.Commands.Give)};
+            --[[{Name = "Give";
+            Content = require(script.Parent.Parent.Parent.Commands.Give)};]]
         }
     end
-
+    if ToggleKey ~= nil and ToggleAmount ~= nil then
+        keybindstutorial[4] = {Key = "Close", Value = ToggleKey.Name.. " x"..tostring(ToggleAmount).." when not focused"};
+    end;
     local Thread = Faye.new();
     local Content = {};
     local Focused = false;
@@ -326,6 +341,8 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                 Edit(Entity,BoxHolder)
                 UpdateEdit(Entity,BoxHolder)
                 updateNewSliderPosition(SuggestionHelper.Position)
+                Last = #Entity.Text;
+                GlobalLast = Last;
             end;
             FocusLost = function(Entity: TextBox, enterPressed: boolean)
                 Focused = false;
@@ -416,7 +433,86 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
     };
     CreateBox()
     -->
-
+    Thread:Create "Frame" {
+        Parent = Target;
+        Size = UDim2.fromOffset(100,20);
+        AnchorPoint = Vector2.new(1,1);
+        Position = UDim2.new(1,-7,1,-7);
+        BackgroundTransparency = 1;
+        CleanDelay = OutInfo.Time;
+        Thread:Create "UIListLayout" {
+            Padding = UDim.new(0,2);
+            HorizontalAlignment = Enum.HorizontalAlignment.Right;
+            VerticalAlignment = Enum.VerticalAlignment.Bottom;
+        },
+        Thread:Iterate(keybindstutorial,function(index,value)
+            return Thread:Create "Frame" {
+                Size = Thread:Animation(UDim2.new(1,0,0,20),InInfo,{From = UDim2.new(.7,0,0,20*.7)});
+                OnClean = function(Tr)
+                    return {
+                        Size = Tr:Animation(UDim2.new(1 * .7,0,0,20 * .7),OutInfo)
+                    }
+                end;
+                BackgroundTransparency = 1;
+                Thread:Create "UIListLayout" {
+                    HorizontalAlignment = Enum.HorizontalAlignment.Right;
+                    VerticalAlignment = Enum.VerticalAlignment.Center;
+                    FillDirection = Enum.FillDirection.Horizontal;
+                    SortOrder = Enum.SortOrder.Name;
+                    Padding = UDim.new(0,3)
+                },
+                Thread:Create "TextLabel" {
+                    Name = "2Key";
+                    Size = UDim2.fromScale(1,1);
+                    TextXAlignment = Enum.TextXAlignment.Center;
+                    TextYAlignment = Enum.TextYAlignment.Center;
+                    Text = value.Key;
+                    TextTransparency = Thread:Animation(0,InInfoLinear,{From = 1});
+                    BackgroundTransparency = Thread:Animation(0,InInfoLinear,{From = 1});
+                    TextSize = 18;
+                    TextColor3 = Color3.new();
+                    Font = Enum.Font.SourceSansBold;
+                    Thread:Create "UICorner" {
+                        CornerRadius = UDim.new(.35);
+                    },
+                    OnClean = function(Thread)
+                        return {
+                            TextTransparency = Thread:Animation(1,OutInfo);
+                            BackgroundTransparency = Thread:Animation(1,OutInfo)
+                        }
+                    end;
+                    function (Entity)
+                        Entity.Size = UDim2.fromScale( (Entity.TextBounds.X + 5) /Entity.Parent.AbsoluteSize.X,1)
+                    end
+                };
+                Thread:Create "TextLabel" {
+                    Name = "1Value";
+                    Size = UDim2.fromScale(1,1);
+                    TextXAlignment = Enum.TextXAlignment.Center;
+                    TextYAlignment = Enum.TextYAlignment.Center;
+                    Text = value.Value;
+                    TextSize = 18;
+                    TextTransparency = Thread:Animation(0,InInfoLinear,{From = 1});
+                    BackgroundTransparency = Thread:Animation(.3,InInfoLinear,{From = 1});
+                    BackgroundColor3 = Color3.new();
+                    TextColor3 = Color3.new(1,1,1);
+                    Font = Enum.Font.SourceSans;
+                    Thread:Create "UICorner" {
+                        CornerRadius = UDim.new(.35);
+                    },
+                    OnClean = function(Thread)
+                        return {
+                            TextTransparency = Thread:Animation(1,OutInfo);
+                            BackgroundTransparency = Thread:Animation(1,OutInfo)
+                        }
+                    end;
+                    function (Entity)
+                        Entity.Size = UDim2.fromScale( (Entity.TextBounds.X + 15) /Entity.Parent.AbsoluteSize.X,1)
+                    end
+                }
+            }
+        end)
+    };
     --< Suggestion
     Thread:Create "Frame" {
         Name = "ACHolder";
@@ -578,11 +674,11 @@ return function (Target: Instance,Player: Player, CleranceLevel: number, Data: a
                         task.wait()
                         Content[Pos + 1].Instance.Box:CaptureFocus()
                     else
+                        task.wait()
                         if CurrentCommand ~= nil and #CurrentCommand.Content.Keys == #Content -1 then
                             --Perform command   
                             DoCommand()
                         return end;
-                        task.wait()
                         Editting:Reset();
                         CreateBox()
                     end

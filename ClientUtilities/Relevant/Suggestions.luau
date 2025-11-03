@@ -28,4 +28,8 @@ return {
         end
         return CommandsExtracted,true;
     end; 
+    Boolean = {
+        "true",
+        "false"
+    }
 }

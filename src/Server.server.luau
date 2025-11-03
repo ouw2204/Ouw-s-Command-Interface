@@ -9,6 +9,7 @@ OCIServerHolder.Parent = game.ReplicatedStorage;
 
 local ClearanceCache = {};
 
+
 function getClearance(Player: Player,Config: Configuration.PermissionType,SkipPlayerCheck: boolean?)
     if not SkipPlayerCheck then
         if ClearanceCache[Player.UserId] then
@@ -25,7 +26,7 @@ function getClearance(Player: Player,Config: Configuration.PermissionType,SkipPl
          if Config.Group ~= nil then
             local Id = Config.Group.Id
             local Rank = Player:GetRankInGroup(Id)
-            if Rank ~= nil and Config.Group.Ranks[Rank] > clearanceLevel then
+            if Rank ~= nil and Config.Group.Ranks[Rank] ~= nil and Config.Group.Ranks[Rank] > clearanceLevel then
                 clearanceLevel = Config.Group.Ranks[Rank]
             end
         end
@@ -79,18 +80,29 @@ for _,v in CommandsFolder:GetDescendants() do
     end
 end
 
-local OCICommands = game.ReplicatedStorage:FindFirstChild("OCICommands")
-if OCICommands ~= nil then
-    for _,v in pairs(OCICommands:GetDescendants()) do
-        local req = require(v)
-        if req ~= nil and typeof(req) == "table" and (req.Client ~= nil or req.Server ~= nil) then
-            Commands[Counter] = {Name = v.Name, Content = req};
-            Commands[Counter].Content.Client = nil;
-            Counter += 1;
-        else
-            req = nil;
+local OCIFolder = game.ReplicatedStorage:FindFirstChild("OCIFolder")
+if OCIFolder ~= nil then
+
+    local OCIConfiguration = OCIFolder:FindFirstChild("Configuration")
+    if OCIConfiguration ~= nil then
+        for i,v in pairs(require(OCIConfiguration)) do
+            Configuration[i] = v;
         end
     end
+
+    local OCICommands = OCIFolder:FindFirstChild("Commands")
+    if OCICommands then
+        for _,v in pairs(OCICommands:GetDescendants()) do
+            local req = require(v)
+            if req ~= nil and typeof(req) == "table" and (req.Client ~= nil or req.Server ~= nil) then
+                Commands[Counter] = {Name = v.Name, Content = req};
+                Commands[Counter].Content.Client = nil;
+                Counter += 1;
+            else
+                req = nil;
+            end
+        end
+     end
 end
 
 --< remote created here >--
@@ -144,9 +156,9 @@ Players.PlayerAdded:Connect(function(Player: Player)
         OCI.Parent = PlayerGui;
 
         local ToSend = {};
-        for i,v in ipairs(Commands) do
+        for _,v in ipairs(Commands) do
             if clearanceLevel >= v.Content.Clearance then
-                ToSend[i] = v.Name;
+                table.insert(ToSend,v.Name)
             end
         end
         Remote:FireClient(Player, clearanceLevel, ToSend, CommandsFolder);

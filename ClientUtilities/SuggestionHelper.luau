@@ -17,9 +17,10 @@ m.Update = function(Min: number?, Max: number?)
 end
 
 function m.Result(Text: string,AddTo: {int: string}, List: {int: string})
+    if Text == nil or AddTo == nil or List == nil then return end;
     Text = Text:lower()
     local TextLength = #Text;
-    for _,v: string in List do
+    for _,v: string in ipairs(List) do
         local loweredv = v:lower()
         local vlength = #loweredv;
         if TextLength <= vlength --[[and Text ~= loweredv]] then

@@ -3,19 +3,32 @@ local Players = game:GetService("Players")
 local Player = Players.LocalPlayer;
 local HolderFolder = game.ReplicatedStorage:WaitForChild("OCIServerHolder")
 local Remote: RemoteEvent = HolderFolder.Remote
-local CleranceLevel: number, Strings: {string}, CommandsFolder: Folder = Remote.OnClientEvent:wait()
+local _, Strings: {string}, CommandsFolder: Folder = Remote.OnClientEvent:wait()
 local UserInputService: UserInputService = game:GetService("UserInputService")
 local Main = require(script.Components.Main)
 local Configuration = require(script.ClientUtilities.Configuration)
 local OCITypes = require(script.ClientUtilities.OCITypes)
 local Data: {number: OCITypes.CompressedCommand} = {};
-local OCICommands = game.ReplicatedStorage:FindFirstChild("OCICommands")
-for i,v in pairs(Strings) do
-    Data[i] = {Name = v, Content = require( (OCICommands ~= nil and OCICommands:FindFirstChild(v)) or CommandsFolder:FindFirstChild(v) )}
-    if Data[i].Content.Server then
-        Data[i].Content.Server = true;
+
+local OCIFolder = game.ReplicatedStorage:FindFirstChild("OCIFolder")
+
+if OCIFolder ~= nil then
+
+    local OCIConfiguration = OCIFolder:FindFirstChild("Configuration")
+    if OCIConfiguration ~= nil then
+        for i,v in pairs(require(OCIConfiguration)) do
+            Configuration[i] = v;
+        end
     end
-end
+
+    local OCICommandsCommandsFolder = OCIFolder:FindFirstChild("Commands")
+    for i,v in pairs(Strings) do
+        Data[i] = {Name = v, Content = require( (OCICommandsCommandsFolder ~= nil and OCICommandsCommandsFolder:FindFirstChild(v,true)) or CommandsFolder:FindFirstChild(v) )}
+        if Data[i].Content.Server then
+            Data[i].Content.Server = true;
+        end
+    end
+end;
 local Numb = 0;
 local ResetTime = .25;
 
@@ -93,8 +106,8 @@ if Configuration.Toggle ~= nil and Configuration.Toggle.Keycode ~= nil and Confi
             Numb += 1;
             if Numb >= (Configuration.Toggle.KeycodeReps or 2) then
                 if Opened == nil then
-                    
-                    Opened = Main(TextInput,Player, CleranceLevel, Data,Close);
+                    task.wait()
+                    Opened = Main(TextInput, Data, Configuration.Toggle.Keycode,Configuration.Toggle.KeycodeReps);
                 else
                     Close()
                 end

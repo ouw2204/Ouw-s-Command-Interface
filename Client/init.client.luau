@@ -8,6 +8,7 @@ local UserInputService: UserInputService = game:GetService("UserInputService")
 local Main = require(script.Components.Main)
 local Configuration = require(script.ClientUtilities.Configuration)
 local OCITypes = require(script.ClientUtilities.OCITypes)
+local OciUtility = require(script.ClientUtilities.OciUtility)
 local Data: {number: OCITypes.CompressedCommand} = {};
 
 local OCIFolder = game.ReplicatedStorage:FindFirstChild("OCIFolder")
@@ -75,7 +76,7 @@ if Configuration.Prefix then
     Player.Chatted:Connect(function(Chat)
         if string.sub(Chat,1,1) == Configuration.Prefix then
             local CommandLine = string.sub(Chat,2,#Chat)
-            local Keys = string.split(CommandLine," ");
+            local Keys = OciUtility.splitString(CommandLine)
             if #Keys >0 then
                 local Command = Keys[1];
                 table.remove(Keys,1)
@@ -106,6 +107,7 @@ if Configuration.Toggle ~= nil and Configuration.Toggle.Keycode ~= nil and Confi
             Numb += 1;
             if Numb >= (Configuration.Toggle.KeycodeReps or 2) then
                 if Opened == nil then
+                    task.wait()
                     task.wait()
                     Opened = Main(TextInput, Data, Configuration.Toggle.Keycode,Configuration.Toggle.KeycodeReps);
                 else

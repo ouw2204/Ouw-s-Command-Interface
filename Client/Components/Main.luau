@@ -6,7 +6,10 @@ local InInfo = Faye.SpringInfo(.3,1,.5);
 local InInfoLinear = Faye.Info(.3);
 local OutInfo = Faye.Info(.125)
 
-
+function skip()
+    task.wait();
+    task.wait()
+end
 local margin = 8;
 local MinTextBoxSize = 5;
 
@@ -37,10 +40,10 @@ local keybindstutorial = {
         Key = "Enter",
         Value = "Submit",
     },
-    [3] = {
+    --[[[2] = {
         Key = "Shift + Tab",
         Value = "Lose Focus",
-    },
+    },]]
 }
 local FrameSize = 25;
 local TextSize = FrameSize * .8;
@@ -68,7 +71,9 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         }
     end
     if ToggleKey ~= nil and ToggleAmount ~= nil then
-        keybindstutorial[4] = {Key = "Close", Value = ToggleKey.Name.. " x"..tostring(ToggleAmount).." when not focused"};
+        keybindstutorial[3] = {Key = "Lose Focus", Value = ToggleKey.Name.." + Shift"};
+        keybindstutorial[4] = {Key = "Recapture Focus", Value = ToggleKey.Name.." + Shift while not focused"};
+        keybindstutorial[5] = {Key = "Close", Value = ToggleKey.Name.. " x"..tostring(ToggleAmount).." when not focused"};
     end;
     local Thread = Faye.new();
     local Content = {};
@@ -658,10 +663,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         if input.KeyCode == Enum.KeyCode.Tab then
             local EdittingEntity = Editting:Get()
             if EdittingEntity ~= nil then
-                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
-                    EdittingEntity.Box:ReleaseFocus();
-                    return
-                end
+                
                 if Focused then
                     local Pos = table.find(Content,Editting.Value)
                     EdittingEntity.Box:ReleaseFocus()
@@ -671,10 +673,10 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                     end
                     
                     if Content[Pos + 1] ~= nil then
-                        task.wait()
+                        skip();
                         Content[Pos + 1].Instance.Box:CaptureFocus()
                     else
-                        task.wait()
+                        skip()
                         if CurrentCommand ~= nil and #CurrentCommand.Content.Keys == #Content -1 then
                             --Perform command   
                             DoCommand()
@@ -683,14 +685,14 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                         CreateBox()
                     end
                 else
-                    task.wait()
+                    skip()
                     EdittingEntity.Box:CaptureFocus()
                 end;
             end
         elseif input.KeyCode == Enum.KeyCode.Return and os.clock() - LostFocused >= FocusEnterEligibility and not gameProcessedEvent then
             local EdittingEntity = Editting:Get()
             if EdittingEntity ~= nil and not Focused then
-                task.wait()
+                skip()
                 EdittingEntity.Box:CaptureFocus()
             end
         elseif input.KeyCode == Enum.KeyCode.Backspace then
@@ -715,6 +717,17 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 SliderPosition:Set(SuggestionHelper.Min)
             else
                 SliderPosition += 1;
+            end
+        elseif input.KeyCode == ToggleKey then
+            local EdittingEntity = Editting:Get()
+            if EdittingEntity == nil then return end;
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                if Focused then
+                    EdittingEntity.Box:ReleaseFocus();
+                else
+                    EdittingEntity.Box:CaptureFocus();
+                end
+                return
             end
         end
     end)

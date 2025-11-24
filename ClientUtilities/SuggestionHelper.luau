@@ -6,7 +6,7 @@ local m = {
     Content = {};
 }
 m.Update = function(Min: number?, Max: number?)
-    if m.Content == nil then return end;
+    if m.Content == nil or m.Position == nil then return end;
     if Min == nil then Min = 1; end;
     if Max == nil then Max = #m.Content end;
     m.Min = Min;

@@ -1,3 +1,4 @@
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Faye = require(script.Parent.Parent.Packages.faye);
@@ -7,8 +8,7 @@ local InInfoLinear = Faye.Info(.3);
 local OutInfo = Faye.Info(.125)
 
 function skip()
-    task.wait();
-    task.wait()
+    RunService.Heartbeat:Wait()
 end
 local margin = 8;
 local MinTextBoxSize = 5;
@@ -39,6 +39,14 @@ local keybindstutorial = {
     [2] = {
         Key = "Enter",
         Value = "Submit",
+    },
+    [3] = {
+        Key = "Shift + Tab",
+        Value = "Lose Focus",
+    },
+    [4] = {
+        Key = "Shift + Tab while not focused",
+        Value = "Recapture Focus",
     },
     --[[[2] = {
         Key = "Shift + Tab",
@@ -71,9 +79,9 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         }
     end
     if ToggleKey ~= nil and ToggleAmount ~= nil then
-        keybindstutorial[3] = {Key = "Lose Focus", Value = ToggleKey.Name.." + Shift"};
-        keybindstutorial[4] = {Key = "Recapture Focus", Value = ToggleKey.Name.." + Shift while not focused"};
-        keybindstutorial[5] = {Key = "Close", Value = ToggleKey.Name.. " x"..tostring(ToggleAmount).." when not focused"};
+        --[[keybindstutorial[5] = {Value = "Lose Focus", Key = ToggleKey.Name.." + Shift"};
+        keybindstutorial[6] = {Value = "Recapture Focus", Key = ToggleKey.Name.." + Shift while not focused"};]]
+        keybindstutorial[5] = {Value = "Close", Key = ToggleKey.Name.. " x"..tostring(ToggleAmount)};
     end;
     local Thread = Faye.new();
     local Content = {};
@@ -197,7 +205,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                         end
                     end;
                 end
-                
+                if not Thread.IsActive then return end;
                 SliderPosition:Set(NewPos)
                 if LastPosition ~= EntityPosition then
                     Enabled:Refresh()
@@ -661,33 +669,43 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     --< user input
     Thread:Connect(UserInputService.InputBegan,function(input, gameProcessedEvent)
         if input.KeyCode == Enum.KeyCode.Tab then
-            local EdittingEntity = Editting:Get()
+            local EdittingEntity: {Box: TextBox} = Editting:Get()
             if EdittingEntity ~= nil then
-                
-                if Focused then
-                    local Pos = table.find(Content,Editting.Value)
-                    EdittingEntity.Box:ReleaseFocus()
-                    if EdittingEntity.Suggestion.Text ~= emptyText and EdittingEntity.Suggestion.Text ~= EdittingEntity.Box.Text then
-                        EdittingEntity.Box.Text = EdittingEntity.Suggestion.Text;
-                        EdittingEntity.Suggestion.Text = emptyText;
-                    end
-                    
-                    if Content[Pos + 1] ~= nil then
-                        skip();
-                        Content[Pos + 1].Instance.Box:CaptureFocus()
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                    --skip()
+                    if Focused then
+                        EdittingEntity.Box:ReleaseFocus()
                     else
                         skip()
-                        if CurrentCommand ~= nil and #CurrentCommand.Content.Keys == #Content -1 then
-                            --Perform command   
-                            DoCommand()
-                        return end;
-                        Editting:Reset();
-                        CreateBox()
+                        EdittingEntity.Box:CaptureFocus()
                     end
                 else
-                    skip()
-                    EdittingEntity.Box:CaptureFocus()
-                end;
+                    if Focused then
+                        local Pos = table.find(Content,Editting.Value)
+                        EdittingEntity.Box:ReleaseFocus()
+                        if EdittingEntity.Suggestion.Text ~= emptyText and EdittingEntity.Suggestion.Text ~= EdittingEntity.Box.Text then
+                            EdittingEntity.Box.Text = EdittingEntity.Suggestion.Text;
+                            EdittingEntity.Suggestion.Text = emptyText;
+                        end
+                        
+                        if Content[Pos + 1] ~= nil then
+                            skip();
+                            Content[Pos + 1].Instance.Box:CaptureFocus()
+                        else
+                            skip()
+                            if CurrentCommand ~= nil and #CurrentCommand.Content.Keys == #Content -1 then
+                                --Perform command   
+                                DoCommand()
+                            return end;
+                            Editting:Reset();
+                            CreateBox()
+                        end
+                    else
+                        skip()
+                        EdittingEntity.Box:CaptureFocus()
+                    end;
+                    
+                end
             end
         elseif input.KeyCode == Enum.KeyCode.Return and os.clock() - LostFocused >= FocusEnterEligibility and not gameProcessedEvent then
             local EdittingEntity = Editting:Get()
@@ -718,17 +736,18 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
             else
                 SliderPosition += 1;
             end
-        elseif input.KeyCode == ToggleKey then
+        --[[elseif input.KeyCode == ToggleKey then
             local EdittingEntity = Editting:Get()
             if EdittingEntity == nil then return end;
             if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
                 if Focused then
                     EdittingEntity.Box:ReleaseFocus();
                 else
+                    skip()
                     EdittingEntity.Box:CaptureFocus();
                 end
                 return
-            end
+            end]]
         end
     end)
     --> user input

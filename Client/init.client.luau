@@ -103,10 +103,10 @@ if Configuration.Toggle ~= nil and Configuration.Toggle.Keycode ~= nil and Confi
     TextInput.Parent = script.Parent;
     TextInput.Name = "TextInputCapture";
     UserInputService.InputBegan:Connect(function(input, gameProcessedEvent)
-        if gameProcessedEvent == false and input.KeyCode == Configuration.Toggle.Keycode then
+        if input.KeyCode == Configuration.Toggle.Keycode then
             Numb += 1;
             if Numb >= (Configuration.Toggle.KeycodeReps or 2) then
-                if Opened == nil then
+                if Opened == nil and gameProcessedEvent == false then
                     task.wait()
                     task.wait()
                     Opened = Main(TextInput, Data, Configuration.Toggle.Keycode,Configuration.Toggle.KeycodeReps);

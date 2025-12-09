@@ -1,4 +1,4 @@
-local Types = require(script.Parent.Parent.Packages._Index["mountaindouw_faye@1.9.7"].faye.Types);
+local Types = require(script.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.4"].faye.Types);
 local m = {};
 
 function m.First(Thread: Types.Thread,InInfo: (Types.Info | Types.SpringInfo), InInfoLinear: (Types.Info | Types.SpringInfo), OutInfo: (Types.Info | Types.SpringInfo))

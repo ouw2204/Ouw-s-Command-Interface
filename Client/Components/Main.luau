@@ -2,7 +2,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Faye = require(script.Parent.Parent.Packages.faye);
-local Types = require(script.Parent.Parent.Packages._Index["mountaindouw_faye@1.9.7"].faye.Types);
+local Types = require(script.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.4"].faye.Types);
 local InInfo = Faye.SpringInfo(.3,1,.5);
 local InInfoLinear = Faye.Info(.3);
 local OutInfo = Faye.Info(.125)

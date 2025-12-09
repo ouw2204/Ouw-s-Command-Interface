@@ -1,4 +1,4 @@
-local Types = require(script.Parent.Packages._Index["mountaindouw_faye@1.9.7"].faye.Types);
+local Types = require(script.Parent.Packages._Index["mountaindouw_faye@2.0.4"].faye.Types);
 local OCITypes = require(script.Parent.ClientUtilities.OCITypes)
 local Completers = require(script.Parent.ClientUtilities.Relevant.Completers)
 local Message = require(script.Parent.Components.Feedback.Message)

@@ -1,8 +1,0 @@
-[package]
-name = "mountaindouw/faye"
-version = "1.9.7"
-registry = "https://github.com/UpliftGames/wally-index"
-realm = "shared"
-
-[dependencies]
-SimpleSignal = "prophetouw/simplesignal@1.1.7"

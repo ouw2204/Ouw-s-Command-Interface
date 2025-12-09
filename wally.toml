@@ -5,5 +5,5 @@ registry = "https://github.com/UpliftGames/wally-index"
 realm = "shared"
 
 [dependencies]
-faye = "mountaindouw/faye@1.9.7"
+faye = "mountaindouw/faye@2.0.4"
 textplus = "mountaindouw/textplus@1.1.3"

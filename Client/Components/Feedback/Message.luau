@@ -1,4 +1,4 @@
-local Types = require(script.Parent.Parent.Parent.Packages._Index["mountaindouw_faye@1.9.7"].faye.Types);
+local Types = require(script.Parent.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.4"].faye.Types);
 local OCiTypes = require(script.Parent.Parent.Parent.ClientUtilities.OCITypes)
 local PackagesFolder = script.Parent.Parent.Parent.Packages;
 local Faye = require(PackagesFolder.faye)

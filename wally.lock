@@ -4,8 +4,13 @@ registry = "test"
 
 [[package]]
 name = "mountaindouw/faye"
-version = "2.0.4"
+version = "2.0.6"
 dependencies = [["SimpleSignal", "mountaindouw/simplesignal@1.1.8"]]
+
+[[package]]
+name = "mountaindouw/ouw-s-command-interface"
+version = "1.0.0"
+dependencies = [["faye", "mountaindouw/faye@2.0.6"], ["textplus", "mountaindouw/textplus@1.1.3"]]
 
 [[package]]
 name = "mountaindouw/simplesignal"
@@ -21,8 +26,3 @@ dependencies = [["translatewrapper", "prophetouw/translatewrapper@1.0.6"]]
 name = "prophetouw/translatewrapper"
 version = "1.0.6"
 dependencies = []
-
-[[package]]
-name = "user/ouw-s-command-interface"
-version = "0.1.0"
-dependencies = [["faye", "mountaindouw/faye@2.0.4"], ["textplus", "mountaindouw/textplus@1.1.3"]]

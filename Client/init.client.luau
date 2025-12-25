@@ -13,16 +13,16 @@ local Data: {number: OCITypes.CompressedCommand} = {};
 
 local OCIFolder = game.ReplicatedStorage:FindFirstChild("OCIFolder")
 
-if OCIFolder ~= nil then
+do
 
-    local OCIConfiguration = OCIFolder:FindFirstChild("Configuration")
+    local OCIConfiguration = (OCIFolder ~= nil and OCIFolder:FindFirstChild("Configuration")) or nil
     if OCIConfiguration ~= nil then
         for i,v in pairs(require(OCIConfiguration)) do
             Configuration[i] = v;
         end
     end
 
-    local OCICommandsCommandsFolder = OCIFolder:FindFirstChild("Commands")
+    local OCICommandsCommandsFolder = (OCIFolder ~= nil and OCIFolder:FindFirstChild("Commands")) or nil
     for i,v in pairs(Strings) do
         Data[i] = {Name = v, Content = require( (OCICommandsCommandsFolder ~= nil and OCICommandsCommandsFolder:FindFirstChild(v,true)) or CommandsFolder:FindFirstChild(v) )}
         if Data[i].Content.Server then

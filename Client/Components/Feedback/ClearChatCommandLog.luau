@@ -1,4 +1,4 @@
-local Types = require(script.Parent.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.4"].faye.Types);
+local Types = require(script.Parent.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.6"].faye.FayeTypes);
 local Faye = require(script.Parent.Parent.Parent.Packages.faye);
 local EquippedFont = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.SemiBold,Enum.FontStyle.Normal);
 local CornerRadius = UDim.new(1)

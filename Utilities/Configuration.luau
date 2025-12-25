@@ -2,6 +2,7 @@ export type PermissionType = {
     Default: number?;
     Group: {
         Id: number?,
+        UseGroupRanks: boolean?,
         Ranks: {
             number: number?
         }?,

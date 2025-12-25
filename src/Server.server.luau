@@ -26,8 +26,12 @@ function getClearance(Player: Player,Config: Configuration.PermissionType,SkipPl
          if Config.Group ~= nil then
             local Id = Config.Group.Id
             local Rank = Player:GetRankInGroup(Id)
-            if Rank ~= nil and Config.Group.Ranks[Rank] ~= nil and Config.Group.Ranks[Rank] > clearanceLevel then
+            if Rank ~= nil and Config.Group.Ranks ~= nil and Config.Group.Ranks[Rank] ~= nil and Config.Group.Ranks[Rank] > clearanceLevel then
                 clearanceLevel = Config.Group.Ranks[Rank]
+            elseif Config.Group.UseGroupRanks then
+                if Rank > clearanceLevel then
+                    clearanceLevel = Rank
+                end
             end
         end
         if Config.Names ~= nil then

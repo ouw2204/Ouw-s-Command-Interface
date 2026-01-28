@@ -682,6 +682,13 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                                                 --BackgroundColor3 = BrickColor.random().Color;
                                                 BackgroundTransparency = 1;
                                                 Image = Img;
+                                                function(Entity)
+                                                    if Value.CornerRadius ~= nil then
+                                                        local CR = Instance.new("UICorner");
+                                                        CR.CornerRadius = Value.CornerRadius;
+                                                        CR.Parent = Entity;
+                                                    end
+                                                end
                                             }
                                         end
                                     end

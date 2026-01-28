@@ -735,7 +735,12 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
 
 
     --< user input
-    Thread:Connect(UserInputService.InputBegan,function(input, gameProcessedEvent)
+    local CurrentHoldingStatus = nil;
+    local CurrentHoldingId = nil;
+    local function configerHold()
+        
+    end
+    local function Keydown(input: InputObject, gameProcessedEvent: boolean,NoReset: boolean?)
         if input.KeyCode == Enum.KeyCode.Tab then
             local EdittingEntity: {Box: TextBox} = Editting:Get()
             if EdittingEntity ~= nil then
@@ -797,6 +802,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
             else
                 SliderPosition -= 1;
             end
+            configerHold();
         elseif input.KeyCode == Enum.KeyCode.Down then
             if not Focused then return end;
             if SliderPosition.Value >= SuggestionHelper.Max then
@@ -804,6 +810,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
             else
                 SliderPosition += 1;
             end
+            configerHold()
         --[[elseif input.KeyCode == ToggleKey then
             local EdittingEntity = Editting:Get()
             if EdittingEntity == nil then return end;
@@ -817,7 +824,13 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 return
             end]]
         end
+    end
+    Thread:Connect(UserInputService.InputEnded,function(Input: InputObject)
+        if Input.KeyCode == Enabled.Key.Up or Input.KeyCode == Enum.KeyCode.Down then
+            configerHold()
+        end
     end)
+    Thread:Connect(UserInputService.InputBegan,Keydown)
     --> user input
 
 

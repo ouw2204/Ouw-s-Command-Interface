@@ -1,4 +1,5 @@
-local Types = require(script.Parent.Packages._Index["mountaindouw_faye@2.0.6"].faye.FayeTypes);
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Types = require(ReplicatedStorage.Packages.faye);
 local OCITypes = require(script.Parent.ClientUtilities.OCITypes)
 local Completers = require(script.Parent.ClientUtilities.Relevant.Completers)
 local Message = require(script.Parent.Components.Feedback.Message)

@@ -1,4 +1,5 @@
-local Types = require(script.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.6"].faye.FayeTypes);
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Types = require(ReplicatedStorage.Packages.faye);
 local m = {};
 
 function m.First(Thread: Types.Thread,InInfo: (Types.Info | Types.SpringInfo), InInfoLinear: (Types.Info | Types.SpringInfo), OutInfo: (Types.Info | Types.SpringInfo))

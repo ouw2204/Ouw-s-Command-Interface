@@ -1,4 +1,5 @@
-local Faye = require(script.Packages.faye)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Faye = require(ReplicatedStorage.Packages.faye)
 local Players = game:GetService("Players")
 local Player = Players.LocalPlayer;
 local HolderFolder = game.ReplicatedStorage:WaitForChild("OCIServerHolder")

@@ -1,10 +1,10 @@
-local Types = require(script.Parent.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.6"].faye.FayeTypes);
-local Faye = require(script.Parent.Parent.Parent.Packages.faye);
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Faye = require(ReplicatedStorage.Packages.faye);
 local OCiTypes = require(script.Parent.Parent.Parent.ClientUtilities.OCITypes)
 local EquippedFont = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.SemiBold,Enum.FontStyle.Normal);
 local Transition = Faye.Info(.2);
 
-return function (ImportedFaye: Types.Thread, Target: Frame, Content: OCiTypes.msgType)
+return function (ImportedFaye: Faye.Thread, Target: Frame, Content: OCiTypes.msgType)
     local Thread = ImportedFaye:Extend()
     local ImgColor = Thread:Value(Color3.new(1,1,1));
     local BgTransparency = Thread:Value(1)

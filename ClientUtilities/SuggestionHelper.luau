@@ -1,4 +1,5 @@
 local OciUtility = require(script.Parent.OciUtility)
+
 local m = {
     Min = 0;
     Max = 0;
@@ -21,7 +22,9 @@ function m.Result(Text: string,AddTo: {int: string}, List: {int: string})
     Text = Text:lower()
     local TextLength = #Text;
     for _,v: string in ipairs(List) do
-        local loweredv = v:lower()
+        local filtered = OciUtility.extractValue(v)
+        if filtered == nil then continue end;
+        local loweredv = filtered:lower()
         local vlength = #loweredv;
         if TextLength <= vlength --[[and Text ~= loweredv]] then
             if loweredv:sub(1,TextLength) == Text then

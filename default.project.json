@@ -2,15 +2,18 @@
   "name": "Ouw-s-Command-Interface",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Packages": {
+          "$path": "Packages"
+      }
+    }, 
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "OCI": {
         "$path": "src",
         "Client": {
           "$path": "Client",
-          "Packages": {
-            "$path": "Packages"
-          },
+          
           "ClientUtilities": {
             "$path": "ClientUtilities",
             "OCIEnums": {

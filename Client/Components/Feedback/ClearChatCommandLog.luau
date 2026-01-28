@@ -1,11 +1,12 @@
-local Types = require(script.Parent.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.6"].faye.FayeTypes);
-local Faye = require(script.Parent.Parent.Parent.Packages.faye);
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Faye = require(ReplicatedStorage.Packages.faye);
+
 local EquippedFont = Font.new("rbxasset://fonts/families/SourceSansPro.json",Enum.FontWeight.SemiBold,Enum.FontStyle.Normal);
 local CornerRadius = UDim.new(1)
 
 local Transition = Faye.Info(.2);
 
-return function (Target: Instance,Thread: Types.Thread)
+return function (Target: Instance,Thread: Faye.Thread)
     if Thread == nil then Thread = Faye.new() end;
     local BgColor = Thread:Value(Color3.new(.5,0,0));
     local FgColor = Thread:Value(Color3.new(1,.7,.7))

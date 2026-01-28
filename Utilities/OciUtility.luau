@@ -1,13 +1,15 @@
 
-local m = {
+local m; m= {
     ts =tostring;
     tr = table.remove;
     tf = table.find;
     tins = table.insert;
     tsort = table.sort;
     tc = table.clear;
+    tof = typeof,
+    tabletxt = "table",
     sortFunction = function(a: string,b: string)
-        return #a < #b
+        return #m.extractValue(a) < #m.extractValue(b)
     end,
     splitString = function(str)
         local result = {}
@@ -55,7 +57,14 @@ local m = {
         end
 
         return result
+    end,
+    extractValue = function(v: {Name: string?, Text: string? , Image: string?} | string)
+    if v == nil then return end;
+    if m.tof(v) == m.tabletxt then
+        return v.Name or v.Text or v.Image or ""
+    else
+        return v
     end
-
+end
 };
 return m

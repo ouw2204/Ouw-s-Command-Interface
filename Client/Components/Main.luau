@@ -1,8 +1,9 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local Faye = require(script.Parent.Parent.Packages.faye);
-local Types = require(script.Parent.Parent.Packages._Index["mountaindouw_faye@2.0.6"].faye.FayeTypes);
+local Faye = require(ReplicatedStorage.Packages.faye);
+
 local InInfo = Faye.SpringInfo(.3,1,.5);
 local InInfoLinear = Faye.Info(.3);
 local OutInfo = Faye.Info(.125)
@@ -60,7 +61,7 @@ local t = os.clock
 local LostFocused = 0; -- keep track of how long ago the player lost focus
 local FocusEnterEligibility = .25 -- how long after a lost focus does pressing enter regain it;
 
-local function updateSize(BoxHolder: Types.FayeInstance)
+local function updateSize(BoxHolder: Faye.FayeInstance)
     if BoxHolder == nil or BoxHolder.Instance == nil or BoxHolder.Instance.Parent == nil then return end;
     local Thread = BoxHolder.InnerThread or BoxHolder.Thread
     local BoxBounds = BoxHolder.Instance.Box.TextBounds;
@@ -96,7 +97,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     local updateNewSliderPosition = function(new)
         local EdittingEntity = Editting:Get()
         if EdittingEntity ~= nil then
-            local Ch = ACHolder.Value[new]
+            local Ch = OciUtility.extractValue(ACHolder.Value[new])
             if Ch ~= nil then
                 local Max = #EdittingEntity.Box.Text +1
                 Ch = EdittingEntity.Box.Text .. string.sub(Ch,Max,math.max(#Ch,Max))
@@ -109,7 +110,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     SliderPosition.Changed:Connect(updateNewSliderPosition)
 
     local HolderFrame;
-    local function DeleteBox(Entity: Types.FayeInstance)
+    local function DeleteBox(Entity: Faye.FayeInstance)
         local pos = table.find(Content,Entity)
         if pos ~= nil and (pos ~= 1 or #Content >1) then
             table.remove(Content,pos)
@@ -153,7 +154,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         end
     end
     local LastPosition = nil;
-    local function UpdateEdit(Entity: TextBox, BoxHolder: Types.FayeInstance)
+    local function UpdateEdit(Entity: TextBox, BoxHolder: Faye.FayeInstance)
         local EntityPosition = OciUtility.tf(Content,BoxHolder);
         local NewLength = 0;
         if EntityPosition ~= nil then
@@ -189,8 +190,9 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 local NewPos = SuggestionHelper.Position;
                 
                 local Refresh = nil;
-                if List ~= nil then
+                if List ~= nil and Thread.IsActive then
                     for i = 1,#List do
+                        if not Thread.IsActive then continue end;
                         local v = List[i]
                         if OciUtility.tf(SuggestionHelper.Content,v) == nil then
                             ACHolder += v;
@@ -198,6 +200,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                         end
                     end
                     for i = #SuggestionHelper.Content,1,-1 do
+                        if not Thread.IsActive then continue end;
                         local v = SuggestionHelper.Content[i]
                         if OciUtility.tf(List,v) == nil then
                             ACHolder -= v;
@@ -304,7 +307,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     local function CreateBox(Text: string?)
         local Last = (Text ~= nil and #Text) or 0
         GlobalLast = Last;
-        local Thread: Types.Thread = HolderFrame.InnerThread or HolderFrame.Thread;
+        local Thread: Faye.Thread = HolderFrame.InnerThread or HolderFrame.Thread;
         local BoxHolder
         
         local Box = Thread:Create "TextBox" {
@@ -551,7 +554,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 end)
                 SelectedSpace:Connect(ACHolder.Changed)
                 SelectedSpace:Connect(SliderPosition.Changed)
-                local Space = Thread:Space(function(EqNumb: Types.Value, Item: string)
+                local Space = Thread:Space(function(EqNumb: Faye.Value, Item: string)
                     local New = 0;
                     local Position = OciUtility.tf(SuggestionHelper.Content,Item)
                     if Position == 1 and Position == SuggestionHelper.Max then
@@ -582,15 +585,28 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                             local ContentSize = Entity.AbsoluteContentSize
                             for _,v in (Entity.Parent:GetChildren()) do
                                 if not v:IsA("Frame") then continue end;
-                                local NewScale = (v.TextLabel.TextBounds.X + 10)/Entity.Parent.AbsoluteSize.X
+                                local Bounds = 0
+                                local TxtBounds
+                                if v.List:FindFirstChild("TxtHolder") ~= nil then
+                                    TxtBounds = v.List.TxtHolder.TextBounds.X;
+                                    Bounds += TxtBounds;
+    
+                                end
+                                if v.List:FindFirstChild("ImgHolder") ~= nil then
+                                    Bounds += v.List.ImgHolder.AbsoluteSize.X
+                                end
+                                local NewScale = (Bounds + 10)/Entity.Parent.AbsoluteSize.X
                                 if HighestScale < NewScale then
                                     HighestScale = NewScale;
                                 end
-                                OciUtility.tins(Change,v)
+                                OciUtility.tins(Change,{v,TxtBounds})
                             end
                             for _,v in Change do
-                                local Size = v.Size;
-                                v.Size = UDim2.new(HighestScale,Size.X.Offset,Size.Y.Scale,Size.Y.Offset)
+                                local Size = v[1].Size;
+                                v[1].Size = UDim2.new(HighestScale,Size.X.Offset,Size.Y.Scale,Size.Y.Offset)
+                                if v[2] ~= nil then
+                                    v[1].List.TxtHolder.Size = UDim2.fromScale(v[2]/v[1].AbsoluteSize.X,1)
+                                end
                             end
                             Entity.Parent.CanvasSize = UDim2.new(0,ContentSize.X,0,ContentSize.Y)
                         end
@@ -603,60 +619,105 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                         local TextColor = Thread:Value(Color3.new(1,1,1));
                         local Transparency = Thread:Value(EditTransparency)
                         SelectedSpace:Add({Value,Color,TextColor,Transparency},Thread):Call()
-                        return Thread:Create "Frame" {
-                            Name = Value;
-                            AnchorPoint = Vector2.new(.5,0);
-                            Position = UDim2.fromScale(.5,0);
-                            Size = UDim2.new(1,0,0,FrameSize);
-                            BackgroundTransparency = 1;
-                            
-                            Thread:Create "TextLabel" {
-                                ZIndex = 2;
-                                Size = UDim2.fromScale(1,.8);
-                                AnchorPoint = Vector2.new(.5,.5);
-                                BackgroundTransparency = 1;
-                                TextColor3 = TextColor;
-                                FontFace = EquippedFont;
-                                Position = UDim2.fromScale(.5,.5);
-                                TextScaled = false;
-                                TextSize = FrameSize * .8;
-                                TextTransparency = 0;
-                                Text = Value;
-                                OnClean = function()
-                                    return {
-                                        TextTransparency = Thread:Animation(1,OutInfo)
-                                    }
-                                end;
-                            };
-                            function ()
-                                return Thread:Create "CanvasGroup" {
-                                    Name = "Bg";
-                                    AnchorPoint = Vector2.new(.5,.5);
-                                    Position = UDim2.fromScale(.5,.5);
-                                    Size = UDim2.fromScale(1,1);
-                                    GroupTransparency = Transparency;
-                                    BackgroundTransparency = 1;
-                                    GroupColor3 = Color;
-
-                                    Thread:State(function(Grab,Thread)
-                                        local NewV = Grab(EqNumb)
-                                        local Eq = nil;
-                                        if NewV == 1 then
-                                            Eq = SuggestionBars.Both;
-                                        elseif NewV == 2 then
-                                            Eq = SuggestionBars.First;
-                                        elseif NewV == 3 then
-                                            Eq = SuggestionBars.Last;
-                                        else
-                                            Eq = SuggestionBars.Center
-                                        end
-                                        if Eq ~= nil then
-                                            return Eq(Thread, InInfo, InInfoLinear,OutInfo)
-                                        end
-                                    end)
-                                }
+                        local Txt;
+                        local Img;
+                        if Value ~= nil then
+                            if typeof(Value) == "table" then
+                                Txt = Value.Text;
+                                Img = Value.Image;
+                            else
+                                Txt = Value;
                             end
-                        }
+                        end
+                        local ContentName = OciUtility.extractValue(Value);
+                        if Txt ~= nil or Img ~= nil then
+                            return Thread:Create "Frame" {
+                                Name = ContentName;
+                                AnchorPoint = Vector2.new(.5,0);
+                                Position = UDim2.fromScale(.5,0);
+                                Size = UDim2.new(1,0,0,FrameSize);
+                                BackgroundTransparency = 1;
+                                Thread:Create("Frame") {
+                                    Name = "List";
+                                    ZIndex = 2;
+                                    Size = UDim2.fromScale(1,1);
+                                    BackgroundTransparency = 1;
+                                    Thread:Create "UIListLayout" {
+                                        FillDirection = Enum.FillDirection.Horizontal;
+                                        HorizontalAlignment = Enum.HorizontalAlignment.Center;
+                                        VerticalAlignment = Enum.VerticalAlignment.Center;
+                                        Name = "List";
+                                    },
+                                    function()
+                                        if Txt ~= nil then
+                                            return Thread:Create "TextLabel" {
+                                                ZIndex = 2;
+                                                Size = UDim2.fromScale(1,.8);
+                                                AnchorPoint = Vector2.new(.5,.5);
+                                                --BackgroundColor3 = BrickColor.random().Color;
+                                                BackgroundTransparency = 1;
+                                                TextColor3 = TextColor;
+                                                FontFace = EquippedFont;
+                                                Position = UDim2.fromScale(.5,.5);
+                                                TextScaled = false;
+                                                TextSize = FrameSize * .8;
+                                                TextTransparency = 0;
+                                                Text = Txt;
+                                                Name = "TxtHolder";
+                                                OnClean = function()
+                                                    return {
+                                                        TextTransparency = Thread:Animation(1,OutInfo)
+                                                    }
+                                                end;
+                                                
+                                            };
+                                        end
+                                    end,
+                                    function()
+                                        if Img ~= nil then
+                                            return Thread:Create "ImageLabel" {
+                                                Name = "ImgHolder";
+                                                Size = UDim2.fromScale(.95,.95);
+                                                Instance.new("UIAspectRatioConstraint");
+                                                --BackgroundColor3 = BrickColor.random().Color;
+                                                BackgroundTransparency = 1;
+                                                Image = Img;
+                                            }
+                                        end
+                                    end
+
+                                },
+                                
+                                function ()
+                                    return Thread:Create "CanvasGroup" {
+                                        Name = "Bg";
+                                        AnchorPoint = Vector2.new(.5,.5);
+                                        Position = UDim2.fromScale(.5,.5);
+                                        Size = UDim2.fromScale(1,1);
+                                        GroupTransparency = Transparency;
+                                        BackgroundTransparency = 1;
+                                        GroupColor3 = Color;
+
+                                        Thread:State(function(Grab,Thread)
+                                            local NewV = Grab(EqNumb)
+                                            local Eq = nil;
+                                            if NewV == 1 then
+                                                Eq = SuggestionBars.Both;
+                                            elseif NewV == 2 then
+                                                Eq = SuggestionBars.First;
+                                            elseif NewV == 3 then
+                                                Eq = SuggestionBars.Last;
+                                            else
+                                                Eq = SuggestionBars.Center
+                                            end
+                                            if Eq ~= nil then
+                                                return Eq(Thread, InInfo, InInfoLinear,OutInfo)
+                                            end
+                                        end)
+                                    }
+                                end
+                            }
+                        end
                     end)
                 }
             end

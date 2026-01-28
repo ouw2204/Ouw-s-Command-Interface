@@ -5,7 +5,7 @@ type Command = {
 			Type: any;
 			Name: string?;
 			Required: boolean?;
-			Suggester: ((CommandString: {[number]: string}, Commands: {[number]: Command?}) -> ({[number]: string}?, boolean?) ) | {number: string} ?;
+			Suggester: ((CommandString: {[number]: string}, Commands: {[number]: Command?}) -> ({[number]: string}?, boolean?) ) | {number: string | {Name: string?, Image: string?, Text: string?}} ?;
 			Completer: ((CurrentText: string,CommandString: {[number]: string} ) -> any)?;
 			BgColor: Color3?;
 			FgColor: Color3?;

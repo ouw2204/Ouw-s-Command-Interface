@@ -17,7 +17,6 @@ return {
     end,
     Players = function(CurrentText: string, CommandString: {string}?)
         local Completer = CurrentText:lower()
-
         if Completer == MeTxt then
             return {game.Players.LocalPlayer};
         elseif Completer == AllText then

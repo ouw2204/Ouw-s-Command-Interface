@@ -7,8 +7,10 @@ local Faye = require(ReplicatedStorage.Packages.faye);
 local InInfo = Faye.SpringInfo(.3,1,.5);
 local InInfoLinear = Faye.Info(.3);
 local OutInfo = Faye.Info(.125)
-
+local TxtChangeSize = Faye.Info(.05)
 function skip()
+    RunService.Heartbeat:Wait()
+    RunService.Heartbeat:Wait()
     RunService.Heartbeat:Wait()
 end
 local margin = 8;
@@ -69,7 +71,7 @@ local function updateSize(BoxHolder: Faye.FayeInstance)
     local BoundChosen = math.max(BoxBounds.X,SuggestionBounds.X)
     local Entity = BoxHolder.Instance
 
-    Thread:LoadAnimation(Entity,{Size = UDim2.new(0,math.max(BoundChosen,MinTextBoxSize) + margin,1,0)},OutInfo):Play()
+    Thread:LoadAnimation(Entity,{Size = UDim2.new(0,math.max(BoundChosen,MinTextBoxSize) + margin,1,0)},TxtChangeSize):Play()
 end
 
 return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmount: number)
@@ -738,7 +740,34 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     local CurrentHoldingStatus = nil;
     local CurrentHoldingId = nil;
     local function configerHold()
-        
+        local HoldingUp = UserInputService:IsKeyDown(Enum.KeyCode.Up)
+        local HoldingDown = UserInputService:IsKeyDown(Enum.KeyCode.Down)
+        local NewStatus = (HoldingUp and "Up") or (HoldingDown and "Down") or nil;
+        if NewStatus == CurrentHoldingStatus then return end;
+        CurrentHoldingStatus = NewStatus;
+        CurrentHoldingId = (CurrentHoldingId or 0) + 1;
+        if NewStatus == nil then return end;
+        local Id = CurrentHoldingId;
+        local Direction = (NewStatus == "Up" and -1) or 1;
+        task.spawn(function()
+            task.wait(.35)
+            while CurrentHoldingId == Id do
+                if Direction == -1 then
+                    if SliderPosition.Value <= SuggestionHelper.Min then
+                        SliderPosition:Set(SuggestionHelper.Max)
+                    else
+                        SliderPosition -= 1;
+                    end
+                else
+                    if SliderPosition.Value >= SuggestionHelper.Max then
+                        SliderPosition:Set(SuggestionHelper.Min)
+                    else
+                        SliderPosition += 1;
+                    end
+                end
+                task.wait(.05)
+            end
+        end)
     end
     local function Keydown(input: InputObject, gameProcessedEvent: boolean,NoReset: boolean?)
         if input.KeyCode == Enum.KeyCode.Tab then
@@ -826,7 +855,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         end
     end
     Thread:Connect(UserInputService.InputEnded,function(Input: InputObject)
-        if Input.KeyCode == Enabled.Key.Up or Input.KeyCode == Enum.KeyCode.Down then
+        if Input.KeyCode == Enum.KeyCode.Up or Input.KeyCode == Enum.KeyCode.Down then
             configerHold()
         end
     end)

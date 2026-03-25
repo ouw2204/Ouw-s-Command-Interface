@@ -268,7 +268,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                     newCurrentCommand = v;
                 end
             end
-        elseif Position >1 then
+        elseif Position ~= nil and Position >1 then
             newCurrentCommand = CurrentCommand;
         end
         if CurrentCommand ~= newCurrentCommand then

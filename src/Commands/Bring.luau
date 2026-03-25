@@ -1,4 +1,3 @@
-local Workspace = game:GetService("Workspace")
 local Enums = require(script.Parent.Parent.Utilities.OCIEnums)
 
 return {
@@ -20,7 +19,7 @@ return {
 			for i,v in pairs(From) do
 				if v.Character ~= nil and v.Character.PrimaryPart ~= nil then
 					v.Character:MoveTo(ToPosition)
-				end				
+				end
 			end
 		else
 			error(`{To}, is invalid or just died`)

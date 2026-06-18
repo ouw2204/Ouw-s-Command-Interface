@@ -144,7 +144,7 @@ RemoteFunction.OnServerInvoke = function(Player: Player,Command: string,...)
         end
     end
 end
-Players.PlayerAdded:Connect(function(Player: Player)
+local checkplayer = function(Player: Player)
     local clearanceLevel = getClearance(Player,Configuration.Clearances)
     if clearanceLevel ~= nil and clearanceLevel > 0 then
         local PlayerGui = Player:WaitForChild("PlayerGui");
@@ -167,4 +167,8 @@ Players.PlayerAdded:Connect(function(Player: Player)
         end
         Remote:FireClient(Player, clearanceLevel, ToSend, CommandsFolder);
     end
-end)
+end
+for _,v in ipairs(Players:GetPlayers()) do
+    checkplayer(v)
+end
+Players.PlayerAdded:Connect(checkplayer)

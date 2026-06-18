@@ -9,9 +9,9 @@ local InInfoLinear = Faye.Info(.3);
 local OutInfo = Faye.Info(.125)
 local TxtChangeSize = Faye.Info(.05)
 function skip()
-    RunService.Heartbeat:Wait()
-    RunService.Heartbeat:Wait()
-    RunService.Heartbeat:Wait()
+    for i = 1,4 do
+        RunService.PostSimulation:Wait()
+    end
 end
 local margin = 8;
 local MinTextBoxSize = 5;
@@ -101,8 +101,6 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         if EdittingEntity ~= nil then
             local Ch = OciUtility.extractValue(ACHolder.Value[new])
             if Ch ~= nil then
-                local Max = #EdittingEntity.Box.Text +1
-                Ch = EdittingEntity.Box.Text .. string.sub(Ch,Max,math.max(#Ch,Max))
                 EdittingEntity.Suggestion.Text = Ch;
             else
                 EdittingEntity.Suggestion.Text = emptyText;
@@ -325,7 +323,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
             FontFace = EquippedFont;
             ClearTextOnFocus = false;
             TextColor3 = Color3.new(1,1,1);
-            [Thread:MethodSignaled("GetPropertyChangedSignal","Text")] = function(Entity: TextLabel)
+            [Thread:GetSignal("GetPropertyChangedSignal","Text")] = function(Entity: TextLabel)
                 local New = #Entity.Text;
                 if not Focused then Last = New return end;
                 if New == 0 and Last >=1 then
@@ -386,7 +384,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 BackgroundTransparency = 1;
                 TextSize =  TextSize;
                 FontFace = EquippedFont;
-                [Thread:MethodSignaled("GetPropertyChangedSignal","Text")] = function()
+                [Thread:GetSignal("GetPropertyChangedSignal","Text")] = function()
                     updateSize(BoxHolder)
                 end;
             };
@@ -581,7 +579,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                         HorizontalAlignment = Enum.HorizontalAlignment.Center;
                         SortOrder = Enum.SortOrder.LayoutOrder;
                         --< changed
-                        [Thread:MethodSignaled("GetPropertyChangedSignal","AbsoluteContentSize")] = function(Entity)
+                        [Thread:GetSignal("GetPropertyChangedSignal","AbsoluteContentSize")] = function(Entity)
                             local Change = {};
                             local HighestScale = 0;
                             local ContentSize = Entity.AbsoluteContentSize

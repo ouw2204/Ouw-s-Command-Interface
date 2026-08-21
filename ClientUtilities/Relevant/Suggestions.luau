@@ -23,10 +23,12 @@ return {
     end;
     Commands = function(CommandString: {string}?, Commands: {[number]: OciTypes.CompressedCommand?})
         local CommandsExtracted = {};
+        local Priorities = {};
         for _,v in Commands do
             tins(CommandsExtracted,v.Name)
+            Priorities[v.Name] = (v.Content and v.Content.Priority) or 0;
         end
-        return CommandsExtracted,true;
+        return CommandsExtracted,true,Priorities;
     end; 
     Boolean = {
         "true",

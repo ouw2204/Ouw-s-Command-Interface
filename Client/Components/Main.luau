@@ -171,18 +171,19 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 end
             end
             if CompleteFetched ~= nil and CompleteFetched ~= false then
-                local Suggestions,Sort
+                local Suggestions,Sort,Priorities
                 if typeof(CompleteFetched) == "table" then
                     Suggestions = CompleteFetched
                 else
-                    Suggestions,Sort = CompleteFetched(GetCommandstring(),Data)
+                    Suggestions,Sort,Priorities = CompleteFetched(GetCommandstring(),Data)
                 end
                 local List = {};
+                local MatchInfo = nil;
                 if List ~= nil and Suggestions ~= nil then
-                    SuggestionHelper.Result(Entity.Text,List,Suggestions)
+                    MatchInfo = SuggestionHelper.Result(Entity.Text,List,Suggestions)
                 end
                 if Sort then
-                    OciUtility.tsort(List,OciUtility.sortFunction)
+                    SuggestionHelper.Sort(List,MatchInfo,Priorities)
                 end
                 NewLength = (List ~= nil and #List) or 0;
                 SuggestionHelper.Position = SliderPosition.Value;

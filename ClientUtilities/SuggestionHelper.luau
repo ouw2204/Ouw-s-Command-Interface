@@ -6,6 +6,30 @@ local m = {
     Position = 0;
     Content = {};
 }
+--< Position lookup for m.Content.
+--< Content only ever changes length when it changes at all(append, remove, clear), so a
+--< cached count is enough to know when the map went stale. Keeps the per entry lookups
+--< off table.find, which is what makes long lists crawl.
+local Index = {};
+local IndexedCount = nil;
+m.Reindex = function()
+    OciUtility.tc(Index)
+    for i,v in ipairs(m.Content) do
+        if Index[v] == nil then
+            Index[v] = i;
+        end
+    end
+    IndexedCount = #m.Content;
+end
+--< Returns the position of Value in m.Content, or nil when it isn't in there.
+m.IndexOf = function(Value: any)
+    if Value == nil or m.Content == nil then return end;
+    if IndexedCount ~= #m.Content then
+        m.Reindex()
+    end
+    return Index[Value]
+end
+
 m.Update = function(Min: number?, Max: number?)
     if m.Content == nil or m.Position == nil then return end;
     if Min == nil then Min = 1; end;

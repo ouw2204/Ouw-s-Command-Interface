@@ -15,6 +15,8 @@ function skip()
 end
 local margin = 8;
 local MinTextBoxSize = 5;
+local SuggestionOverscan = 4; -- suggestion rows kept rendered past the window, so there is always something to scroll into
+local SuggestionBlindRows = 10; -- rows to render while the window has no measured height yet
 
 local PerformCommand = require(script.Parent.Parent.PerformCommand)
 
@@ -109,6 +111,62 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     end
     SliderPosition.Changed:Connect(updateNewSliderPosition)
 
+    --< Lazy loading
+    --< Only enough suggestions to fill the window(plus a little to scroll into) get rendered.
+    --< Scrolling or arrowing toward the end pulls the next screenful in. Dropping Pending is
+    --< what stops the loading, which a new list, a command change and a clean all do.
+    local ACFrame = nil; -- the frame the suggestion list sits in, assigned further down
+    local Pending = nil; -- the full filtered list, nil once there is nothing left to render
+    local PendingFrom = 1; -- next entry of Pending that still needs a row
+    local Loading = false;
+    local function StopLazyLoad()
+        Pending = nil;
+        PendingFrom = 1;
+    end
+    --< How many rows the window can show, plus the overscan.
+    local function WindowRows()
+        local Height = (ACFrame ~= nil and ACFrame.Instance ~= nil and ACFrame.Instance.AbsoluteSize.Y) or 0;
+        if Height <= 0 then
+            return SuggestionBlindRows;
+        end
+        return math.ceil(Height/FrameSize) + SuggestionOverscan;
+    end
+    --< Renders out of Pending until the list holds Total rows, or until Pending runs dry.
+    --< Total defaults to one more screenful on top of what is already up.
+    local function LoadUpTo(Total: number?)
+        if Pending == nil or Loading or not Thread.IsActive then return end;
+        local Rendered = SuggestionHelper.Content;
+        if Total == nil then
+            Total = #Rendered + WindowRows();
+        end
+        Loading = true;
+        local Refresh = nil;
+        while PendingFrom <= #Pending and #Rendered < Total do
+            local v = Pending[PendingFrom]
+            PendingFrom += 1;
+            if SuggestionHelper.IndexOf(v) == nil then
+                ACHolder += v;
+                Refresh = true;
+            end
+        end
+        if PendingFrom > #Pending then
+            StopLazyLoad();
+        end
+        Loading = false;
+        SuggestionHelper.Update(1,#Rendered)
+        if Refresh then
+            updateNewSliderPosition(SuggestionHelper.Position)
+        end
+        return Refresh;
+    end
+    --< Arrowing down toward the last rendered row pulls the next screenful in, so the
+    --< slider never runs out of list while there is still something pending.
+    SliderPosition.Changed:Connect(function(new)
+        if Pending == nil or new + SuggestionOverscan < #SuggestionHelper.Content then return end;
+        LoadUpTo()
+    end)
+    -->
+
     local HolderFrame;
     local function DeleteBox(Entity: Faye.FayeInstance)
         local pos = table.find(Content,Entity)
@@ -155,6 +213,9 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
     end
     local LastPosition = nil;
     local function UpdateEdit(Entity: TextBox, BoxHolder: Faye.FayeInstance)
+        --< whatever list was still streaming in belongs to the previous text
+        StopLazyLoad();
+        -->
         local EntityPosition = OciUtility.tf(Content,BoxHolder);
         local NewLength = 0;
         if EntityPosition ~= nil then
@@ -187,29 +248,33 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 end
                 NewLength = (List ~= nil and #List) or 0;
                 SuggestionHelper.Position = SliderPosition.Value;
-                SuggestionHelper.Update(1,NewLength)
-                local NewPos = SuggestionHelper.Position;
                 
                 local Refresh = nil;
                 if List ~= nil and Thread.IsActive then
-                    for i = 1,#List do
+                    --< Keep the rows that still line up with the new list, drop the rest.
+                    --< Walking backwards means a removal never shifts a row that is still to
+                    --< be checked, so what survives is exactly the front of List. Only a
+                    --< windowful is ever up, so a rebuild costs a windowful at worst.
+                    local Rendered = SuggestionHelper.Content;
+                    for i = #Rendered,1,-1 do
                         if not Thread.IsActive then continue end;
-                        local v = List[i]
-                        if OciUtility.tf(SuggestionHelper.Content,v) == nil then
-                            ACHolder += v;
-                            Refresh = true;
-                        end
-                    end
-                    for i = #SuggestionHelper.Content,1,-1 do
-                        if not Thread.IsActive then continue end;
-                        local v = SuggestionHelper.Content[i]
-                        if OciUtility.tf(List,v) == nil then
-                            ACHolder -= v;
+                        if Rendered[i] ~= List[i] then
+                            ACHolder -= Rendered[i];
                             Refresh = true;
                         end
                     end;
+                    -->
+                    --< a windowful now, the rest waits until it gets scrolled toward
+                    Pending = List;
+                    PendingFrom = #Rendered + 1;
+                    if LoadUpTo(WindowRows()) then
+                        Refresh = true;
+                    end
+                    -->
                 end
                 if not Thread.IsActive then return end;
+                SuggestionHelper.Update(1,#SuggestionHelper.Content)
+                local NewPos = SuggestionHelper.Position;
                 SliderPosition:Set(NewPos)
                 if LastPosition ~= EntityPosition then
                     Enabled:Refresh()
@@ -277,7 +342,9 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
 
 
         --< suggestion enabled?
+        StopLazyLoad();
         OciUtility.tc(ACHolder.Value);
+        SuggestionHelper.Reindex();
         Enabled:Reset();
         -->
 
@@ -413,7 +480,11 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         AnchorPoint = Vector2.new(.5,.5);
         OnClean = function(Thread)
             for _,v in pairs(Content) do
-                Thread:Configure(v.Instance.Box) {
+                --< the boxes may already be gone by the time the holder cleans
+                local Box = (v ~= nil and v.Instance ~= nil and v.Instance:FindFirstChild("Box")) or nil;
+                if Box == nil then continue end;
+                -->
+                Thread:Configure(Box) {
                     TextTransparency = Thread:Animation(1,OutInfo);
                 }
             end
@@ -531,7 +602,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         end)
     };
     --< Suggestion
-    Thread:Create "Frame" {
+    ACFrame = Thread:Create "Frame" {
         Name = "ACHolder";
         Parent = Target;
         Size = Thread:Animation(ACSize,TransitionInfo), --UDim2.fromScale(1,.5);
@@ -542,7 +613,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
         Thread:State(function(Grab,Thread)
             if Grab(Enabled) then
                 local SelectedSpace = Thread:Space(function(Entity,Color,TextColor,Transparency)
-                    local Position = OciUtility.tf(SuggestionHelper.Content,Entity)
+                    local Position = SuggestionHelper.IndexOf(Entity)
                     if SliderPosition:Compare(Position) then
                         Color:Set(SelectedColor)
                         Transparency:Set(SelectedTransparency)
@@ -557,7 +628,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                 SelectedSpace:Connect(SliderPosition.Changed)
                 local Space = Thread:Space(function(EqNumb: Faye.Value, Item: string)
                     local New = 0;
-                    local Position = OciUtility.tf(SuggestionHelper.Content,Item)
+                    local Position = SuggestionHelper.IndexOf(Item)
                     if Position == 1 and Position == SuggestionHelper.Max then
                         New = 1;
                     elseif Position == 1 then
@@ -570,12 +641,30 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                     end
                 end)
                 Space:Connect(ACHolder.Changed)
+                --< While the rows don't overflow the window there is nothing to scroll
+                --< toward, so top the list up to a windowful. Asking for an absolute total
+                --< rather than one screenful more matters here, the window fires this on
+                --< every frame of its opening animation.
+                local function FillWindow(Entity: ScrollingFrame)
+                    if Entity == nil or Entity.AbsoluteCanvasSize.Y > Entity.AbsoluteWindowSize.Y then return end;
+                    LoadUpTo(WindowRows())
+                end
                 return Thread:Create "ScrollingFrame" {
                     
                     Size = UDim2.new(1,0,1,0);
                     BackgroundTransparency = 1;
                     ScrollBarThickness = 0;
                     BorderSizePixel = 0;
+                    --< scrolled within an overscan of the bottom, pull the next screenful in
+                    [Thread:GetSignal("GetPropertyChangedSignal","CanvasPosition")] = function(Entity)
+                        local Window = Entity.AbsoluteWindowSize.Y;
+                        if Entity.CanvasPosition.Y + Window >= Entity.AbsoluteCanvasSize.Y - FrameSize * SuggestionOverscan then
+                            LoadUpTo()
+                        end
+                    end;
+                    --< the window itself grew(it animates open), it may need more rows now
+                    [Thread:GetSignal("GetPropertyChangedSignal","AbsoluteSize")] = FillWindow;
+                    -->
                     Thread:Create "UIListLayout" {
                         HorizontalAlignment = Enum.HorizontalAlignment.Center;
                         SortOrder = Enum.SortOrder.LayoutOrder;
@@ -610,6 +699,7 @@ return function (Target: Instance,Data: any,ToggleKey: Enum.KeyCode, ToggleAmoun
                                 end
                             end
                             Entity.Parent.CanvasSize = UDim2.new(0,ContentSize.X,0,ContentSize.Y)
+                            FillWindow(Entity.Parent)
                         end
                         -->
                     };

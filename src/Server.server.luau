@@ -119,11 +119,19 @@ RemoteFunction.Parent = OCIServerHolder;
 local Bindable = Instance.new("BindableEvent");
 Bindable.Name = "Client"
 Bindable.Parent = OCIServerHolder
+--< audit hook for the host game: (Player, Command, Allowed, ...) on every named command >--
+local CommandRan = Instance.new("BindableEvent");
+CommandRan.Name = "CommandRan"
+CommandRan.Parent = OCIServerHolder
 --< player added >--
 
 RemoteFunction.OnServerInvoke = function(Player: Player,Command: string,...)
     for i,v in pairs(Commands) do
-        if v.Name == Command and getClearance(Player,Configuration.Clearances) >= v.Content.Clearance then
+        if v.Name == Command then
+            --< anyone can invoke the remote, so a refusal is reported too >--
+            local Allowed = getClearance(Player,Configuration.Clearances) >= v.Content.Clearance
+            CommandRan:Fire(Player, Command, Allowed, ...)
+            if not Allowed then continue end
             local Msg;
             local ret, errormsg = pcall(function(...)
                 Msg = v.Content.Server(Player, ...)

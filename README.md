@@ -220,3 +220,7 @@ end)
 | `ClientUtilities/` | Suggestion and completion helpers |
 | `Utilities/` | Default configuration, types and enums |
 | `Packages/` | Wally dependencies |
+
+## License
+
+OCI is released under the [MIT License](LICENSE).

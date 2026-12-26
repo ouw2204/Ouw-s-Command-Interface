@@ -1,4 +1,4 @@
-# OCI - Ouw's Command Interface
+# OCI — Ouw's Command Interface
 
 OCI is an admin command system for Roblox. It gives players with enough clearance a command bar with live suggestions, and lets them run the same commands from chat with a prefix. Commands are plain ModuleScripts, so adding your own is a matter of dropping a module into a folder.
 
